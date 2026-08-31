@@ -93,6 +93,15 @@
     padding: 18px;
     margin-bottom: 18px;
   }
+  .product-card.out-of-stock { border-color: var(--rust); }
+  .out-of-stock-label {
+    color: var(--rust);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-left: 8px;
+  }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
   .grid2 .full { grid-column: 1 / -1; }
   .row-top { display: flex; gap: 16px; align-items: flex-start; }
@@ -147,6 +156,19 @@
   <div class="warn">
     Products and orders are stored live in Firebase — changes here appear on the storefront immediately, no
     file editing or redeploying required.
+  </div>
+
+  <div class="warn" id="stockAlertBanner" style="display:none;border-left-color:var(--rust);">
+    <strong id="stockAlertText"></strong>
+  </div>
+  <div style="margin-bottom:24px;">
+    <button class="btn-ghost" id="enableAlertsBtn" onclick="enableStockAlerts()">Enable stock alerts</button>
+    <p class="note" style="margin-top:8px;">
+      Turns on a browser notification the moment a product sells out, for
+      as long as this admin page is open in a tab. There's no way to send
+      that to your phone automatically without a paid backend — check the
+      red banner above whenever you open this page for the same info.
+    </p>
   </div>
 
   <div class="tabs">
@@ -307,11 +329,63 @@
   window.switchTab = switchTab;
   function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
+  // --- Out-of-stock alerts ---
+  // No paid backend here, so there's no automatic push/SMS/email when
+  // something sells out. This does the next best thing: a red banner
+  // that's impossible to miss whenever this page is open, plus an
+  // optional browser notification fired the moment a product's stock
+  // crosses from available to zero, for as long as the tab stays open.
+  let lastKnownStock = {};
+
+  function checkStockAlerts(currentProducts) {
+    const outOfStock = currentProducts.filter(p => (p.stock || 0) <= 0);
+    const banner = document.getElementById('stockAlertBanner');
+    const bannerText = document.getElementById('stockAlertText');
+    if (outOfStock.length) {
+      banner.style.display = 'block';
+      bannerText.textContent = `Out of stock: ${outOfStock.map(p => p.name).join(', ')}`;
+    } else {
+      banner.style.display = 'none';
+    }
+
+    currentProducts.forEach((p) => {
+      const previous = lastKnownStock[p.id];
+      const current = p.stock || 0;
+      if (previous !== undefined && previous > 0 && current <= 0) {
+        notifyOutOfStock(p.name);
+      }
+      lastKnownStock[p.id] = current;
+    });
+  }
+
+  function notifyOutOfStock(name) {
+    if (window.Notification && Notification.permission === 'granted') {
+      new Notification('THRIVE HUB — Out of stock', { body: `${name} just sold out.` });
+    }
+  }
+
+  async function enableStockAlerts() {
+    const btn = document.getElementById('enableAlertsBtn');
+    if (!window.Notification) {
+      alert('Notifications are not supported in this browser.');
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') {
+      btn.textContent = 'Stock alerts enabled';
+      btn.disabled = true;
+    } else {
+      alert('Notifications were not enabled — you can still check the red banner on this page any time.');
+    }
+  }
+  window.enableStockAlerts = enableStockAlerts;
+
   function startListening() {
     const productsQuery = query(collection(db, 'products'), orderBy('name'));
     unsubProducts = onSnapshot(productsQuery, (snap) => {
       products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderProductList();
+      checkStockAlerts(products);
     }, (err) => {
       document.getElementById('productList').innerHTML = `<p class="note" style="color:var(--rust);">Could not load products: ${err.message}</p>`;
     });
@@ -486,8 +560,9 @@
 
     wrap.innerHTML = '';
     products.forEach((p) => {
+      const isOut = (p.stock || 0) <= 0;
       const card = document.createElement('div');
-      card.className = 'product-card';
+      card.className = 'product-card' + (isOut ? ' out-of-stock' : '');
       card.innerHTML = `
         <div class="row-top">
           <img class="thumb" id="thumb-${p.id}" src="${p.img || ''}" alt="" />
@@ -506,7 +581,7 @@
                 <input id="price-${p.id}" type="number" min="1" value="${p.price}" />
               </div>
               <div>
-                <label>Stock</label>
+                <label>Stock ${isOut ? '<span class="out-of-stock-label">Out of stock</span>' : ''}</label>
                 <input id="stock-${p.id}" type="number" min="0" value="${p.stock}" />
               </div>
               <div class="full">
@@ -550,10 +625,21 @@
 
   // Firebase Storage now requires a billing-enabled (Blaze) project even
   // for small free-tier usage, so photos are no longer uploaded there.
-  // Instead each photo is resized/compressed in the browser and saved as
-  // a data URL directly on the product's Firestore document — no paid
-  // service, no separate bucket, and it still shows up instantly.
-  function compressImage(file, maxDim = 1000, quality = 0.72) {
+  // Instead each photo is resized in the browser and saved as a data URL
+  // directly on the product's Firestore document — no paid service, no
+  // separate bucket, and it still shows up instantly.
+  //
+  // Product cards display photos in a 4:5 box. Rather than cropping
+  // whatever shape gets uploaded (which can cut off parts of the product),
+  // each photo is scaled to fit fully inside that 4:5 canvas — full photo
+  // always visible, any leftover space filled with the same dark tone the
+  // storefront already uses behind photos, so it blends in rather than
+  // showing as a visible border.
+  const CARD_IMG_WIDTH = 800;
+  const CARD_IMG_HEIGHT = 1000; // 4:5
+  const CARD_IMG_BG = '#1b2a1e';
+
+  function compressImage(file, targetW = CARD_IMG_WIDTH, targetH = CARD_IMG_HEIGHT, quality = 0.75) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error('Could not read that file.'));
@@ -561,20 +647,20 @@
         const img = new Image();
         img.onerror = () => reject(new Error('Could not read that image.'));
         img.onload = () => {
-          let { width, height } = img;
-          if (width > maxDim || height > maxDim) {
-            if (width >= height) {
-              height = Math.round(height * (maxDim / width));
-              width = maxDim;
-            } else {
-              width = Math.round(width * (maxDim / height));
-              height = maxDim;
-            }
-          }
           const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = CARD_IMG_BG;
+          ctx.fillRect(0, 0, targetW, targetH);
+
+          const scale = Math.min(targetW / img.width, targetH / img.height);
+          const drawW = img.width * scale;
+          const drawH = img.height * scale;
+          const dx = (targetW - drawW) / 2;
+          const dy = (targetH - drawH) / 2;
+          ctx.drawImage(img, dx, dy, drawW, drawH);
+
           resolve(canvas.toDataURL('image/jpeg', quality));
         };
         img.src = e.target.result;
