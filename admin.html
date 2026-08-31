@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THRIVE HUB — Catalog Admin (local only)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #17140F;
+    --ink-2: #221E17;
+    --paper: #F3EEE1;
+    --stone: #8A8377;
+    --flame: #E2521C;
+    --flame-dim: #B8431A;
+    --rust: #C1583F;
+    --rule: rgba(243,238,225,.16);
+    --radius: 2px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Work Sans', sans-serif;
+    background: var(--ink);
+    color: var(--paper);
+    min-height: 100vh;
+  }
+  h1, h2, h3 { font-family: 'Anton', sans-serif; text-transform: uppercase; font-weight: 400; letter-spacing: .01em; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 24px 100px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--paper); padding-bottom: 16px; margin-bottom: 24px; }
+  header h1 { font-size: 26px; margin: 0; }
+  .warn {
+    background: var(--ink-2);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--flame);
+    padding: 14px 16px;
+    font-size: 13.5px;
+    color: var(--stone);
+    line-height: 1.6;
+    margin-bottom: 28px;
+    border-radius: var(--radius);
+  }
+  .gate {
+    max-width: 420px;
+    margin: 100px auto;
+    text-align: center;
+  }
+  .gate p { color: var(--stone); font-size: 14px; }
+  label { display: block; font-size: 12px; color: var(--stone); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: var(--radius);
+    border: 2px solid var(--rule);
+    background: var(--ink);
+    color: var(--paper);
+    outline: none;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 14px;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--flame); }
+  button {
+    font-family: 'Work Sans', sans-serif;
+    border-radius: var(--radius);
+    padding: 11px 16px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .btn-solid { background: var(--flame); color: var(--ink); border-color: var(--flame); }
+  .btn-solid:hover { background: var(--flame-dim); }
+  .btn-ghost { background: transparent; color: var(--paper); border-color: var(--paper); }
+  .btn-ghost:hover { background: var(--paper); color: var(--ink); }
+  .btn-danger { background: transparent; color: var(--rust); border-color: var(--rust); }
+  .btn-danger:hover { background: var(--rust); color: var(--ink); }
+
+  .product-card {
+    background: var(--ink-2);
+    border: 2px solid var(--paper);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .grid2 .full { grid-column: 1 / -1; }
+  .row-top { display: flex; gap: 16px; align-items: flex-start; }
+  .thumb {
+    width: 84px; height: 84px; object-fit: cover; border-radius: var(--radius);
+    border: 1px solid var(--rule); background: #2a251d; flex-shrink: 0;
+  }
+  .field-wrap { flex: 1; }
+  .card-actions { display: flex; gap: 10px; margin-top: 14px; }
+
+  .section-title { display: flex; justify-content: space-between; align-items: center; margin: 32px 0 14px; }
+  .section-title h2 { font-size: 20px; margin: 0; }
+
+  .export-box textarea { height: 160px; font-family: monospace; font-size: 12.5px; margin-top: 10px; }
+  .export-actions { display: flex; gap: 10px; margin-top: 12px; }
+  .note { font-size: 13px; color: var(--stone); margin-top: 10px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div id="gateScreen" class="gate">
+  <h1>THRIVE HUB Admin</h1>
+  <p>This tool is for your own local use only — don't publish or link to it. Enter your admin passphrase to continue.</p>
+  <input id="gatePass" type="password" placeholder="Passphrase" style="margin-bottom:12px;" />
+  <button class="btn-solid" style="width:100%;" onclick="tryUnlock()">Unlock</button>
+  <p class="note">This is a soft gate, not real security — anyone with this file can read the passphrase in the page source. Keep admin.html off the public GitHub Pages site (see README).</p>
+</div>
+
+<div class="wrap" id="adminScreen" style="display:none;">
+  <header>
+    <h1>Catalog Admin</h1>
+    <span style="color:var(--stone);font-size:13px;">local only — not part of the live site</span>
+  </header>
+
+  <div class="warn">
+    This page edits a copy of your catalog <strong>in this browser tab only</strong>. Nothing here touches your live
+    GitHub Pages site automatically. When you're done, scroll down, click <strong>Export products.js</strong>, and
+    replace that file in your repo, then commit + push.
+  </div>
+
+  <div class="section-title">
+    <h2>Products</h2>
+    <button class="btn-solid" onclick="addBlankProduct()">+ Add Product</button>
+  </div>
+
+  <div id="productList"></div>
+
+  <div class="section-title">
+    <h2>Export</h2>
+  </div>
+  <div class="export-box">
+    <p class="note">This is the exact content that should go in <strong>products.js</strong>.</p>
+    <textarea id="exportText" readonly></textarea>
+    <div class="export-actions">
+      <button class="btn-solid" onclick="copyExport()">Copy to clipboard</button>
+      <button class="btn-ghost" onclick="downloadExport()">Download products.js</button>
+      <button class="btn-ghost" onclick="refreshExport()">Refresh preview</button>
+    </div>
+  </div>
+</div>
+
+<script src="products.js"></script>
+<script>
+  // Cosmetic gate only — see warning text above.
+  const ADMIN_PASSPHRASE = 'thrive123';
+
+  function tryUnlock() {
+    const val = document.getElementById('gatePass').value;
+    if (val !== ADMIN_PASSPHRASE) {
+      alert('Wrong passphrase.');
+      return;
+    }
+    document.getElementById('gateScreen').style.display = 'none';
+    document.getElementById('adminScreen').style.display = 'block';
+    renderProductList();
+    refreshExport();
+  }
+
+  let products = (window.THRIVE_PRODUCTS && window.THRIVE_PRODUCTS.length)
+    ? JSON.parse(JSON.stringify(window.THRIVE_PRODUCTS))
+    : [];
+
+  function renderProductList() {
+    const wrap = document.getElementById('productList');
+    wrap.innerHTML = '';
+
+    if (!products.length) {
+      wrap.innerHTML = '<p class="note">No products yet — click "+ Add Product" to start.</p>';
+      return;
+    }
+
+    products.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'product-card';
+      card.innerHTML = `
+        <div class="row-top">
+          <img class="thumb" id="thumb-${i}" src="${p.img || ''}" alt="" />
+          <div class="field-wrap">
+            <div class="grid2">
+              <div>
+                <label>Product name</label>
+                <input value="${escapeAttr(p.name)}" oninput="updateField(${i},'name',this.value)" />
+              </div>
+              <div>
+                <label>Color</label>
+                <input value="${escapeAttr(p.color)}" oninput="updateField(${i},'color',this.value)" />
+              </div>
+              <div>
+                <label>Price (GHS)</label>
+                <input type="number" min="1" value="${p.price}" oninput="updateField(${i},'price',parseInt(this.value,10)||0)" />
+              </div>
+              <div>
+                <label>Stock</label>
+                <input type="number" min="0" value="${p.stock}" oninput="updateField(${i},'stock',Math.max(0,parseInt(this.value,10)||0))" />
+              </div>
+              <div class="full">
+                <label>Sizes (comma separated)</label>
+                <input value="${escapeAttr(p.sizes.join(', '))}" oninput="updateField(${i},'sizes',this.value.split(',').map(s=>s.trim()).filter(Boolean))" />
+              </div>
+              <div class="full">
+                <label>Photo (uploads embed directly into products.js)</label>
+                <input type="file" accept="image/*" onchange="handleImage(event, ${i})" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-danger" onclick="removeProduct(${i})">Remove product</button>
+        </div>
+      `;
+      wrap.appendChild(card);
+    });
+  }
+
+  function escapeAttr(str) {
+    return String(str ?? '').replace(/"/g, '&quot;');
+  }
+
+  function updateField(index, field, value) {
+    products[index][field] = value;
+    refreshExport();
+  }
+
+  function handleImage(event, index) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (file.size > 600 * 1024) {
+      const proceed = confirm('That image is larger than 600KB. Large images make products.js heavy and slow to load. Continue anyway?');
+      if (!proceed) return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      products[index].img = reader.result;
+      document.getElementById(`thumb-${index}`).src = reader.result;
+      refreshExport();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function addBlankProduct() {
+    const id = 'product-' + Date.now().toString(36);
+    products.push({ id, name: 'New Product', color: '', price: 80, img: '', stock: 0, sizes: ['Small','Medium','Large','XL','2XL'] });
+    renderProductList();
+    refreshExport();
+  }
+
+  function removeProduct(index) {
+    if (!confirm(`Remove "${products[index].name}"?`)) return;
+    products.splice(index, 1);
+    renderProductList();
+    refreshExport();
+  }
+
+  function buildExportText() {
+    const body = JSON.stringify(products, null, 2);
+    return `/**\n * THRIVE HUB — product catalog\n * Generated by admin.html — replace products.js in your repo with this file, then commit + push.\n */\nwindow.THRIVE_PRODUCTS = ${body};\n`;
+  }
+
+  function refreshExport() {
+    document.getElementById('exportText').value = buildExportText();
+  }
+
+  async function copyExport() {
+    const text = document.getElementById('exportText').value;
+    try {
+      await navigator.clipboard.writeText(text);
+      alert('Copied. Paste this into products.js in your repo.');
+    } catch (e) {
+      document.getElementById('exportText').select();
+      alert('Could not use the clipboard automatically — the text is selected, press Ctrl/Cmd+C to copy.');
+    }
+  }
+
+  function downloadExport() {
+    const text = document.getElementById('exportText').value;
+    const blob = new Blob([text], { type: 'text/javascript' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'products.js';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THRIVE HUB — Wear The Story</title>
+<meta name="description" content="THRIVE HUB — screen-printed tees, limited drops. Order in Black or White, pay by Mobile Money, delivered to you." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #17140F;
+    --ink-2: #221E17;
+    --paper: #F3EEE1;
+    --paper-dim: #C9C2AF;
+    --flame: #E2521C;
+    --flame-dim: #B8431A;
+    --moss: #9AA05B;
+    --rust: #C1583F;
+    --stone: #8A8377;
+    --rule: rgba(243,238,225,.16);
+    --radius: 2px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Work Sans', sans-serif;
+    background: var(--ink);
+    color: var(--paper);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .display {
+    font-family: 'Anton', sans-serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .01em;
+    line-height: .92;
+  }
+
+  a { color: inherit; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 24px;
+    background: var(--ink);
+    border-bottom: 2px solid var(--paper);
+  }
+
+  .brand {
+    font-family: 'Anton', sans-serif;
+    font-size: 26px;
+    letter-spacing: .02em;
+  }
+
+  .sub {
+    color: var(--stone);
+    font-size: 12px;
+    margin-top: 2px;
+    font-family: 'Work Sans', sans-serif;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  button { font-family: 'Work Sans', sans-serif; }
+
+  .btn {
+    border: 2px solid var(--paper);
+    background: transparent;
+    color: var(--paper);
+    border-radius: var(--radius);
+    padding: 11px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .btn:hover { background: var(--paper); color: var(--ink); }
+
+  .btn-solid {
+    background: var(--flame);
+    border-color: var(--flame);
+    color: var(--ink);
+  }
+  .btn-solid:hover { background: var(--flame-dim); border-color: var(--flame-dim); color: var(--paper); }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border: 2px solid var(--paper);
+    background: transparent;
+    color: var(--paper);
+    border-radius: 50%;
+    font-family: 'Anton', sans-serif;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--paper); color: var(--ink); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 64px 24px 40px;
+    display: grid;
+    grid-template-columns: 1.25fr .75fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(44px, 6vw, 84px);
+    margin: 0 0 20px;
+  }
+
+  .hero p {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--paper-dim);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .hero-cta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .stamp {
+    width: 190px;
+    height: 190px;
+    justify-self: center;
+    transform: rotate(-8deg);
+    flex-shrink: 0;
+  }
+
+  .stamp text {
+    font-family: 'Anton', sans-serif;
+    font-size: 12.6px;
+    letter-spacing: .12em;
+    fill: var(--ink);
+  }
+
+  .stamp circle.ring { fill: var(--flame); }
+  .stamp circle.core { fill: var(--ink); stroke: var(--flame); stroke-width: 3; }
+  .stamp .core-text {
+    font-family: 'Anton', sans-serif;
+    fill: var(--paper);
+    font-size: 20px;
+  }
+
+  /* ---------- Ticker ---------- */
+  .ticker-wrap {
+    border-top: 2px solid var(--paper);
+    border-bottom: 2px solid var(--paper);
+    overflow: hidden;
+    background: var(--flame);
+  }
+  .ticker {
+    display: flex;
+    width: max-content;
+    animation: scroll 22s linear infinite;
+  }
+  .ticker span {
+    display: inline-block;
+    padding: 10px 26px;
+    font-family: 'Anton', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker { animation: none; }
+  }
+
+  /* ---------- How it works ---------- */
+  .how {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 48px 24px 8px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+  }
+  .how-step {
+    border-left: 2px solid var(--rule);
+    padding-left: 16px;
+  }
+  .how-step .n {
+    font-family: 'Anton', sans-serif;
+    color: var(--flame);
+    font-size: 28px;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .how-step p { margin: 0; color: var(--paper-dim); font-size: 14.5px; line-height: 1.5; }
+
+  /* ---------- Store ---------- */
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 20px 24px 120px;
+  }
+
+  .section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin: 40px 0 24px;
+    border-bottom: 2px solid var(--paper);
+    padding-bottom: 14px;
+  }
+  .section-title h2 { margin: 0; font-size: 34px; }
+  .section-title span { color: var(--stone); font-size: 13px; }
+
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 28px;
+  }
+
+  .card {
+    position: relative;
+    border: 2px solid var(--paper);
+    border-radius: var(--radius);
+    background: var(--ink-2);
+  }
+
+  .reg-mark {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 16px;
+    height: 16px;
+    z-index: 2;
+    opacity: .8;
+  }
+  .reg-mark svg { width: 100%; height: 100%; }
+
+  .card img {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+    display: block;
+    background: #2a251d;
+    border-bottom: 2px solid var(--paper);
+  }
+
+  .card-body {
+    padding: 20px;
+    text-align: left;
+  }
+
+  .tag-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: var(--radius);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+  }
+  .tag.gold { color: var(--flame); }
+  .tag.green { color: var(--moss); }
+  .tag.red { color: var(--rust); }
+
+  .card h3 { margin: 0 0 6px; font-size: 24px; }
+  .price { font-size: 22px; font-weight: 700; font-family: 'Work Sans'; margin-top: 10px; }
+  .muted { color: var(--stone); font-size: 14px; }
+
+  .product-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  label { display: block; font-size: 12px; color: var(--stone); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .03em; }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: var(--radius);
+    border: 2px solid var(--rule);
+    background: var(--ink);
+    color: var(--paper);
+    outline: none;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 14px;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--flame); }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .action-btn, .ghost-btn, .danger-btn {
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: filter .15s ease, background .15s ease, color .15s ease;
+  }
+  .action-btn { background: var(--flame); color: var(--ink); border-color: var(--flame); }
+  .action-btn:hover { background: var(--flame-dim); }
+  .ghost-btn { background: transparent; color: var(--paper); border-color: var(--paper); }
+  .ghost-btn:hover { background: var(--paper); color: var(--ink); }
+  .danger-btn { background: transparent; color: var(--rust); border-color: var(--rust); }
+  .danger-btn:hover { background: var(--rust); color: var(--ink); }
+
+  .action-btn[disabled], .ghost-btn[disabled], .danger-btn[disabled] {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  /* ---------- Cart float ---------- */
+  .cart-float {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 40;
+    background: var(--flame);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 15px 20px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 15px;
+    box-shadow: 4px 4px 0 var(--paper);
+  }
+  .cart-float:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--paper); }
+
+  /* ---------- Modals ---------- */
+  .modal, .infoPanel, .thanksModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,8,5,.82);
+    z-index: 60;
+    padding: 24px;
+    overflow-y: auto;
+  }
+  .modal.open, .infoPanel.open, .thanksModal.open { display: block; }
+
+  .modal-card, .info-card {
+    width: min(680px, 100%);
+    margin: 28px auto;
+    border-radius: var(--radius);
+    padding: 26px;
+    background: var(--ink-2);
+    border: 2px solid var(--paper);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid var(--rule);
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+  }
+  .modal-head h3 { margin: 0; font-size: 26px; }
+
+  .cart-line {
+    display: grid;
+    grid-template-columns: 68px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    text-align: left;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cart-line img {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+  }
+
+  .cart-form {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .cart-form .full { grid-column: 1 / -1; }
+
+  .summary-box {
+    margin-top: 18px;
+    background: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: left;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .mini-box {
+    background: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: left;
+  }
+  .mini-box strong { font-family: 'Anton'; font-size: 15px; letter-spacing: .02em; }
+
+  .footer-note {
+    text-align: center;
+    color: var(--stone);
+    margin-top: 24px;
+    font-size: 13px;
+  }
+
+  .copy-note {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--stone);
+  }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 40px; }
+    .stamp { justify-self: start; }
+    .how { grid-template-columns: 1fr 1fr; }
+    .cart-form, .info-grid, .product-meta, .actions { grid-template-columns: 1fr; }
+    .brand { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand">THRIVE HUB</div>
+    <div class="sub">Screen-printed tees · limited drops</div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openInfoPanel()" aria-label="Payment info">i</button>
+    <button class="btn btn-solid" onclick="scrollToStore()">Shop Now</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>Wear the<br>story.</h1>
+    <p>Screen-printed THRIVE tees in Black or White. Bold front chest branding, a full back graphic, and a fit that holds up. Order here, pay by Mobile Money, and we'll confirm delivery over WhatsApp.</p>
+    <div class="hero-cta">
+      <button class="btn btn-solid" onclick="scrollToStore()">Shop the drop</button>
+      <span class="muted">GHS 80 · Sizes S–2XL</span>
+    </div>
+  </div>
+  <svg class="stamp" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">
+    <circle class="ring" cx="100" cy="100" r="98" />
+    <circle class="core" cx="100" cy="100" r="66" />
+    <path id="stampArcTop" d="M 20,100 A 80,80 0 0 1 180,100" fill="none" />
+    <path id="stampArcBottom" d="M 180,100 A 80,80 0 0 1 20,100" fill="none" />
+    <text><textPath href="#stampArcTop" xlink:href="#stampArcTop" startOffset="50%" text-anchor="middle">THRIVE HUB · EST. DROP 01</textPath></text>
+    <text><textPath href="#stampArcBottom" xlink:href="#stampArcBottom" startOffset="50%" text-anchor="middle">GHANA · SCREEN PRINT</textPath></text>
+    <text x="100" y="106" text-anchor="middle" class="core-text">100%<tspan x="100" dy="20">COTTON</tspan></text>
+  </svg>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>BLACK TEE</span><span>WHITE TEE</span><span>GHS 80</span><span>LIMITED STOCK</span><span>PAY BY MOMO</span>
+    <span>BLACK TEE</span><span>WHITE TEE</span><span>GHS 80</span><span>LIMITED STOCK</span><span>PAY BY MOMO</span>
+  </div>
+</div>
+
+<div class="how">
+  <div class="how-step"><span class="n">01</span><p>Add your tee to cart and pick a size.</p></div>
+  <div class="how-step"><span class="n">02</span><p>Tell us your name, delivery spot, and contact.</p></div>
+  <div class="how-step"><span class="n">03</span><p>Your order opens in WhatsApp, ready to send.</p></div>
+  <div class="how-step"><span class="n">04</span><p>Pay by Mobile Money to the number you pick.</p></div>
+</div>
+
+<div class="container" id="storeSection">
+  <div class="section-title">
+    <h2>Store Home</h2>
+    <span>Black Tee · White Tee · GHS 80 each</span>
+  </div>
+  <div class="products" id="products"></div>
+  <div class="footer-note">Powered by THRIVE HUB</div>
+</div>
+
+<button class="cart-float" onclick="openCart()">CART (<span id="count">0</span>)</button>
+
+<div class="modal" id="cartModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Your Cart</h3>
+      <button class="ghost-btn" onclick="closeCart()">Close</button>
+    </div>
+    <div id="cartItems"></div>
+    <div class="summary-box">
+      <strong>Total: GHS <span id="total">0</span></strong>
+      <div class="muted" style="margin-top:8px;">After you send this order, pay manually using your selected payment option below.</div>
+    </div>
+
+    <div class="cart-form">
+      <div>
+        <label>Your Name</label>
+        <input id="customerName" placeholder="Enter your name" />
+      </div>
+      <div>
+        <label>Contact</label>
+        <input id="customerContact" placeholder="Phone number" />
+      </div>
+      <div class="full">
+        <label>Delivery Location</label>
+        <input id="customerLocation" placeholder="Town / area / landmark" />
+      </div>
+      <div>
+        <label>Payment Option</label>
+        <select id="paymentOption">
+          <option>MTN Mobile Money</option>
+          <option>Telecel Cash</option>
+        </select>
+      </div>
+      <div>
+        <label>Preferred Contact Time</label>
+        <select id="contactTime">
+          <option>Anytime</option>
+          <option>Morning</option>
+          <option>Afternoon</option>
+          <option>Evening</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:18px;">
+      <button class="action-btn" onclick="submitOrder()">Send Order to WhatsApp</button>
+      <button class="ghost-btn" onclick="clearCart()">Clear Cart</button>
+    </div>
+  </div>
+</div>
+
+<div class="infoPanel" id="infoPanel">
+  <div class="info-card">
+    <div class="modal-head">
+      <h3>Payment & Store Info</h3>
+      <button class="ghost-btn" onclick="closeInfoPanel()">Close</button>
+    </div>
+    <div class="info-grid">
+      <div class="mini-box">
+        <strong>MTN Mobile Money</strong>
+        <p class="muted">0257318181</p>
+        <p class="muted">Name: PATRICIA POKUAA YEBOAH</p>
+      </div>
+      <div class="mini-box">
+        <strong>Telecel Cash</strong>
+        <p class="muted">0205213018</p>
+        <p class="muted">Name: AMPONSAH LOUIS KYEREMEH</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="ghost-btn" onclick="openCart()">Go to Cart</button>
+      <a class="ghost-btn" style="text-align:center;text-decoration:none;display:block;" target="_blank" href="https://wa.me/233205213018">Message us on WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<div class="thanksModal" id="thanksModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Order Sent</h3>
+      <button class="ghost-btn" onclick="closeThanks()">Close</button>
+    </div>
+    <p>Your order details have been prepared for WhatsApp. Please complete your payment manually using your selected option.</p>
+    <div class="summary-box">
+      <strong>Thank-you message</strong>
+      <p id="thankYouText" class="muted" style="margin-bottom:0;"></p>
+      <div class="copy-note">If copy is blocked in this browser, the message will be shown for manual copy.</div>
+    </div>
+    <div class="actions">
+      <button class="action-btn" onclick="copyThankYouMessage()">Copy Thank-You Message</button>
+      <button class="ghost-btn" onclick="closeThanks()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="products.js"></script>
+<script>
+  const OWNER_WHATSAPP = '233205213018';
+
+  // products.js defines window.THRIVE_PRODUCTS. Fall back to a small
+  // default set if that file is ever missing, so the page never breaks.
+  let products = (window.THRIVE_PRODUCTS && window.THRIVE_PRODUCTS.length)
+    ? window.THRIVE_PRODUCTS
+    : [
+        { id: 'black-tee', name: 'THRIVE Black Tee', color: 'Black', price: 80, img: 'thrive-black.jpg', stock: 10, sizes: ['Small','Medium','Large','XL','2XL'] },
+        { id: 'white-tee', name: 'THRIVE White Tee', color: 'White', price: 80, img: 'thrive-white.jpg', stock: 10, sizes: ['Small','Medium','Large','XL','2XL'] }
+      ];
+
+  let cart = [];
+
+  function scrollToStore() {
+    document.getElementById('storeSection').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function stockTag(stock) {
+    if (stock <= 0) return '<span class="tag red">Out of stock</span>';
+    if (stock <= 3) return `<span class="tag gold">Only ${stock} left</span>`;
+    return `<span class="tag green">${stock} available</span>`;
+  }
+
+  const regMarkSVG = `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="1"/><line x1="10" y1="0" x2="10" y2="20" stroke="currentColor" stroke-width="1"/><line x1="0" y1="10" x2="20" y2="10" stroke="currentColor" stroke-width="1"/></svg>`;
+
+  function renderProducts() {
+    const wrap = document.getElementById('products');
+    wrap.innerHTML = '';
+
+    products.forEach((product) => {
+      const sizeOptions = product.sizes.map(size => `<option value="${size}">${size}</option>`).join('');
+      const soldOut = product.stock <= 0;
+      wrap.innerHTML += `
+        <div class="card">
+          <div class="reg-mark" style="color:var(--paper);">${regMarkSVG}</div>
+          <img src="${product.img}" alt="${product.name}" />
+          <div class="card-body">
+            <div class="tag-row">
+              <span class="tag gold">${product.color}</span>
+              ${stockTag(product.stock)}
+            </div>
+            <h3>${product.name}</h3>
+            <div class="muted">Front chest logo + back graphic</div>
+            <div class="price">GHS ${product.price}</div>
+            <div class="product-meta">
+              <div>
+                <label>Size</label>
+                <select id="size-${product.id}">${sizeOptions}</select>
+              </div>
+              <div>
+                <label>Quantity</label>
+                <input type="number" id="qty-${product.id}" value="1" min="1" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="action-btn" ${soldOut ? 'disabled' : ''} onclick="addToCart('${product.id}')">${soldOut ? 'Sold Out' : 'Add to Cart'}</button>
+              <button class="ghost-btn" onclick="openInfoPanel()">Payment Info</button>
+            </div>
+          </div>
+        </div>`;
+    });
+  }
+
+  function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    const size = document.getElementById(`size-${productId}`).value;
+    const qtyInput = document.getElementById(`qty-${productId}`);
+    const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+
+    if (!product) return;
+
+    const existing = cart.find(item => item.productId === productId && item.size === size);
+    if (existing) {
+      existing.qty += qty;
+    } else {
+      cart.push({
+        productId: product.id,
+        name: product.name,
+        color: product.color,
+        size,
+        price: product.price,
+        img: product.img,
+        qty
+      });
+    }
+
+    updateCartCount();
+    openCart();
+  }
+
+  function updateCartCount() {
+    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+    document.getElementById('count').innerText = totalItems;
+  }
+
+  function openCart() {
+    document.getElementById('cartModal').classList.add('open');
+    renderCart();
+  }
+
+  function closeCart() {
+    document.getElementById('cartModal').classList.remove('open');
+  }
+
+  function clearCart() {
+    cart = [];
+    updateCartCount();
+    renderCart();
+  }
+
+  function renderCart() {
+    const box = document.getElementById('cartItems');
+    box.innerHTML = '';
+
+    if (!cart.length) {
+      box.innerHTML = '<p class="muted">Your cart is empty.</p>';
+      document.getElementById('total').innerText = '0';
+      return;
+    }
+
+    let total = 0;
+    cart.forEach((item, index) => {
+      total += item.price * item.qty;
+      box.innerHTML += `
+        <div class="cart-line">
+          <img src="${item.img}" alt="${item.name}" />
+          <div>
+            <strong>${item.name}</strong><br>
+            <span class="muted">Color: ${item.color} · Size: ${item.size} · Qty: ${item.qty}</span>
+          </div>
+          <div>
+            <strong>GHS ${item.price * item.qty}</strong><br>
+            <button class="danger-btn" style="padding:8px 10px;margin-top:8px;" onclick="removeCartItem(${index})">Remove</button>
+          </div>
+        </div>`;
+    });
+
+    document.getElementById('total').innerText = total;
+  }
+
+  function removeCartItem(index) {
+    cart.splice(index, 1);
+    updateCartCount();
+    renderCart();
+  }
+
+  function openInfoPanel() {
+    document.getElementById('infoPanel').classList.add('open');
+  }
+
+  function closeInfoPanel() {
+    document.getElementById('infoPanel').classList.remove('open');
+  }
+
+  function buildThankYouMessage(name) {
+    return `Thank you for shopping with THRIVE HUB, ${name}. Your order has been received. We will contact you shortly to confirm delivery details.`;
+  }
+
+  async function safeCopyText(text) {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (error) {
+      console.warn('Clipboard API copy failed, falling back.', error);
+    }
+    try {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.setAttribute('readonly', '');
+      textArea.style.position = 'fixed';
+      textArea.style.opacity = '0';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textArea);
+      if (copied) return true;
+    } catch (error) {
+      console.warn('execCommand copy failed.', error);
+    }
+    window.prompt('Copy this text manually:', text);
+    return false;
+  }
+
+  async function copyThankYouMessage() {
+    const text = document.getElementById('thankYouText').innerText;
+    const copied = await safeCopyText(text);
+    alert(copied ? 'Thank-you message copied.' : 'Clipboard access was blocked. The message was shown for manual copy.');
+  }
+
+  function closeThanks() {
+    document.getElementById('thanksModal').classList.remove('open');
+  }
+
+  function submitOrder() {
+    if (!cart.length) {
+      alert('Your cart is empty.');
+      return;
+    }
+
+    const name = document.getElementById('customerName').value.trim();
+    const contact = document.getElementById('customerContact').value.trim();
+    const location = document.getElementById('customerLocation').value.trim();
+    const paymentOption = document.getElementById('paymentOption').value;
+    const contactTime = document.getElementById('contactTime').value;
+
+    if (!name || !contact || !location) {
+      alert('Please fill in your name, contact, and delivery location.');
+      return;
+    }
+
+    const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const itemLines = cart.map(item => `${item.name} - ${item.color} - ${item.size} - Qty ${item.qty}`).join('%0A');
+
+    const message = `New THRIVE HUB order:%0AName: ${encodeURIComponent(name)}%0AContact: ${encodeURIComponent(contact)}%0ALocation: ${encodeURIComponent(location)}%0APayment Option: ${encodeURIComponent(paymentOption)}%0APreferred Contact Time: ${encodeURIComponent(contactTime)}%0AItems:%0A${itemLines}%0ATotal: GHS ${total}`;
+
+    document.getElementById('thankYouText').innerText = buildThankYouMessage(name);
+    document.getElementById('thanksModal').classList.add('open');
+
+    window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${message}`, '_blank');
+
+    cart = [];
+    updateCartCount();
+    renderCart();
+    closeCart();
+  }
+
+  // --- Init ---
+  renderProducts();
+  updateCartCount();
+</script>
+</body>
+</html>
