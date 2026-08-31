@@ -152,6 +152,8 @@
   <div class="tabs">
     <button class="tab-btn active" id="tabBtnProducts" onclick="switchTab('products')">Products</button>
     <button class="tab-btn" id="tabBtnOrders" onclick="switchTab('orders')">Orders</button>
+    <button class="tab-btn" id="tabBtnSettings" onclick="switchTab('settings')">Settings</button>
+    <button class="tab-btn" id="tabBtnEmployees" onclick="switchTab('employees')">Employees</button>
   </div>
 
   <div class="tab-panel active" id="tabProducts">
@@ -172,20 +174,71 @@
     </div>
     <div id="orderList"><p class="note">Loading orders…</p></div>
   </div>
+
+  <div class="tab-panel" id="tabSettings">
+    <div class="section-title">
+      <h2>Store Settings</h2>
+    </div>
+    <div class="product-card">
+      <label>WhatsApp number (orders are sent here)</label>
+      <input id="settingsWhatsapp" placeholder="e.g. 0592121020" />
+      <p class="note">Enter it with or without the country code — it's normalized automatically. This is the number customer orders get sent to, and the number used for the "Message us on WhatsApp" button on the storefront.</p>
+    </div>
+
+    <div class="section-title" style="margin-top:26px;">
+      <h2 style="font-size:18px;">Payment Methods</h2>
+      <button class="btn-ghost" onclick="addPaymentMethodRow()">+ Add payment method</button>
+    </div>
+    <div id="paymentMethodsList"></div>
+
+    <div class="card-actions" style="margin-top:12px;">
+      <button class="btn-solid" onclick="saveSettings()">Save settings</button>
+      <span class="save-status" id="settingsStatus"></span>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tabEmployees">
+    <div class="section-title">
+      <h2>Employees</h2>
+    </div>
+    <div class="product-card">
+      <div class="grid2">
+        <div>
+          <label>Email</label>
+          <input id="newEmpEmail" type="email" placeholder="employee@example.com" />
+        </div>
+        <div>
+          <label>Temporary password</label>
+          <input id="newEmpPass" type="text" placeholder="At least 6 characters" />
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="btn-solid" onclick="addEmployee()">Add employee</button>
+        <span class="save-status" id="empStatus"></span>
+      </div>
+    </div>
+    <p class="note">
+      This creates a new admin login with the exact same access as yours —
+      products, orders, settings, and adding further employees. Share the
+      password with them privately; they can sign in right here at
+      admin.html. For security, this page (like any client-side app) is only
+      allowed to create new logins, not list or remove existing ones — to
+      see who has access, reset a password, or revoke someone's login, use
+      the Firebase console under Authentication → Users.
+    </p>
+  </div>
 </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
-    getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+    createUserWithEmailAndPassword
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
-    getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot,
-    query, orderBy
+    getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc, getDoc,
+    onSnapshot, query, orderBy
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-  import {
-    getStorage, ref, uploadBytes, getDownloadURL, deleteObject
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyD4Akp8zS9pQEzlRx_Mco9LryOpGfZrIU4",
@@ -200,9 +253,16 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
-  const storage = getStorage(app);
+
+  // A second, independent Firebase app instance used only for creating new
+  // employee logins. Firebase's client SDK signs you in as whichever
+  // account you just created, which would otherwise kick the current admin
+  // out — running it through a separate app/auth instance avoids that.
+  const secondaryApp = initializeApp(firebaseConfig, 'Secondary');
+  const secondaryAuth = getAuth(secondaryApp);
 
   let products = [];
+  let settings = { whatsappNumber: '', payments: [] };
   let unsubProducts = null;
   let unsubOrders = null;
 
@@ -239,12 +299,13 @@
   window.doLogout = doLogout;
 
   function switchTab(name) {
-    document.getElementById('tabProducts').classList.toggle('active', name === 'products');
-    document.getElementById('tabOrders').classList.toggle('active', name === 'orders');
-    document.getElementById('tabBtnProducts').classList.toggle('active', name === 'products');
-    document.getElementById('tabBtnOrders').classList.toggle('active', name === 'orders');
+    ['products', 'orders', 'settings', 'employees'].forEach((tab) => {
+      document.getElementById(`tab${capitalize(tab)}`).classList.toggle('active', tab === name);
+      document.getElementById(`tabBtn${capitalize(tab)}`).classList.toggle('active', tab === name);
+    });
   }
   window.switchTab = switchTab;
+  function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   function startListening() {
     const productsQuery = query(collection(db, 'products'), orderBy('name'));
@@ -261,7 +322,152 @@
     }, (err) => {
       document.getElementById('orderList').innerHTML = `<p class="note" style="color:var(--rust);">Could not load orders: ${err.message}</p>`;
     });
+
+    loadSettings();
   }
+
+  // --- Settings (WhatsApp number + payment methods) ---
+  async function loadSettings() {
+    try {
+      const snap = await getDoc(doc(db, 'settings', 'store'));
+      if (snap.exists()) {
+        settings = snap.data();
+      } else {
+        settings = {
+          whatsappNumber: '0592121020',
+          payments: [
+            { label: 'MTN Mobile Money', number: '0257318181', name: 'PATRICIA POKUAA YEBOAH' },
+            { label: 'Telecel Cash', number: '0205213018', name: 'AMPONSAH LOUIS KYEREMEH' }
+          ]
+        };
+      }
+    } catch (e) {
+      document.getElementById('settingsStatus').textContent = 'Could not load settings: ' + e.message;
+      settings = { whatsappNumber: '', payments: [] };
+    }
+    if (!Array.isArray(settings.payments)) settings.payments = [];
+    renderSettings();
+  }
+
+  function renderSettings() {
+    document.getElementById('settingsWhatsapp').value = settings.whatsappNumber || '';
+    renderPaymentMethodRows(settings.payments);
+  }
+
+  function renderPaymentMethodRows(payments) {
+    const wrap = document.getElementById('paymentMethodsList');
+    wrap.innerHTML = '';
+    if (!payments.length) {
+      wrap.innerHTML = '<p class="note">No payment methods yet — add one above.</p>';
+      return;
+    }
+    payments.forEach((pm, i) => {
+      const card = document.createElement('div');
+      card.className = 'product-card';
+      card.innerHTML = `
+        <div class="grid2">
+          <div>
+            <label>Label (e.g. MTN Mobile Money)</label>
+            <input class="pm-label" data-idx="${i}" value="${escapeAttr(pm.label)}" />
+          </div>
+          <div>
+            <label>Number</label>
+            <input class="pm-number" data-idx="${i}" value="${escapeAttr(pm.number)}" />
+          </div>
+          <div class="full">
+            <label>Account Name</label>
+            <input class="pm-name" data-idx="${i}" value="${escapeAttr(pm.name)}" />
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-danger" onclick="removePaymentMethodRow(${i})">Remove</button>
+        </div>
+      `;
+      wrap.appendChild(card);
+    });
+  }
+
+  function collectPaymentRowsFromDom() {
+    const labels = Array.from(document.querySelectorAll('.pm-label'));
+    return labels.map((el) => {
+      const idx = el.getAttribute('data-idx');
+      return {
+        label: el.value.trim(),
+        number: document.querySelector(`.pm-number[data-idx="${idx}"]`).value.trim(),
+        name: document.querySelector(`.pm-name[data-idx="${idx}"]`).value.trim()
+      };
+    });
+  }
+
+  function addPaymentMethodRow() {
+    const payments = collectPaymentRowsFromDom();
+    payments.push({ label: '', number: '', name: '' });
+    renderPaymentMethodRows(payments);
+  }
+  window.addPaymentMethodRow = addPaymentMethodRow;
+
+  function removePaymentMethodRow(idx) {
+    const payments = collectPaymentRowsFromDom();
+    payments.splice(idx, 1);
+    renderPaymentMethodRows(payments);
+  }
+  window.removePaymentMethodRow = removePaymentMethodRow;
+
+  async function saveSettings() {
+    const statusEl = document.getElementById('settingsStatus');
+    const whatsappNumber = document.getElementById('settingsWhatsapp').value.trim();
+    const payments = collectPaymentRowsFromDom().filter(pm => pm.label || pm.number || pm.name);
+
+    if (!whatsappNumber) {
+      statusEl.style.color = 'var(--rust)';
+      statusEl.textContent = 'Enter a WhatsApp number.';
+      return;
+    }
+
+    try {
+      await setDoc(doc(db, 'settings', 'store'), { whatsappNumber, payments });
+      settings = { whatsappNumber, payments };
+      statusEl.style.color = 'var(--leaf)';
+      statusEl.textContent = 'Saved. The storefront updates within a second or two.';
+      setTimeout(() => { statusEl.textContent = ''; }, 3000);
+    } catch (e) {
+      statusEl.style.color = 'var(--rust)';
+      statusEl.textContent = 'Could not save: ' + e.message;
+    }
+  }
+  window.saveSettings = saveSettings;
+
+  // --- Employees ---
+  async function addEmployee() {
+    const email = document.getElementById('newEmpEmail').value.trim();
+    const pass = document.getElementById('newEmpPass').value;
+    const statusEl = document.getElementById('empStatus');
+    statusEl.textContent = '';
+
+    if (!email || !pass) {
+      statusEl.style.color = 'var(--rust)';
+      statusEl.textContent = 'Enter an email and password.';
+      return;
+    }
+    if (pass.length < 6) {
+      statusEl.style.color = 'var(--rust)';
+      statusEl.textContent = 'Password must be at least 6 characters.';
+      return;
+    }
+
+    try {
+      await createUserWithEmailAndPassword(secondaryAuth, email, pass);
+      await signOut(secondaryAuth);
+      statusEl.style.color = 'var(--leaf)';
+      statusEl.textContent = `Employee account created for ${email}. They can sign in at admin.html now.`;
+      document.getElementById('newEmpEmail').value = '';
+      document.getElementById('newEmpPass').value = '';
+    } catch (e) {
+      statusEl.style.color = 'var(--rust)';
+      statusEl.textContent = 'Could not create account: ' + e.message;
+    }
+  }
+  window.addEmployee = addEmployee;
 
   // --- Products ---
   function escapeAttr(str) {
@@ -341,23 +547,57 @@
   }
   window.saveProduct = saveProduct;
 
+  // Firebase Storage now requires a billing-enabled (Blaze) project even
+  // for small free-tier usage, so photos are no longer uploaded there.
+  // Instead each photo is resized/compressed in the browser and saved as
+  // a data URL directly on the product's Firestore document — no paid
+  // service, no separate bucket, and it still shows up instantly.
+  function compressImage(file, maxDim = 1000, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read that file.'));
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Could not read that image.'));
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round(height * (maxDim / width));
+              width = maxDim;
+            } else {
+              width = Math.round(width * (maxDim / height));
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function handleImage(event, id) {
     const file = event.target.files[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      const proceed = confirm('That image is larger than 2MB. Continue uploading anyway?');
-      if (!proceed) return;
-    }
     const statusEl = document.getElementById(`status-${id}`);
-    statusEl.textContent = 'Uploading photo…';
+    statusEl.textContent = 'Processing photo…';
     try {
-      const path = `product-images/${id}-${Date.now()}-${file.name}`;
-      const storageRef = ref(storage, path);
-      await uploadBytes(storageRef, file);
-      const url = await getDownloadURL(storageRef);
-      await updateDoc(doc(db, 'products', id), { img: url });
-      document.getElementById(`thumb-${id}`).src = url;
-      statusEl.textContent = 'Photo uploaded and saved.';
+      const dataUrl = await compressImage(file);
+      const approxBytes = Math.round((dataUrl.length - 'data:image/jpeg;base64,'.length) * 0.75);
+      if (approxBytes > 700 * 1024) {
+        statusEl.textContent = '';
+        alert('That photo is still too large after compressing. Please try a smaller or simpler image.');
+        return;
+      }
+      await updateDoc(doc(db, 'products', id), { img: dataUrl });
+      document.getElementById(`thumb-${id}`).src = dataUrl;
+      statusEl.textContent = 'Photo saved.';
       setTimeout(() => { statusEl.textContent = ''; }, 2500);
     } catch (e) {
       statusEl.textContent = '';
@@ -398,13 +638,6 @@
     if (!confirm(`Remove "${product ? product.name : 'this product'}"?`)) return;
     try {
       await deleteDoc(doc(db, 'products', id));
-      if (product && product.img && product.img.includes('firebasestorage')) {
-        try {
-          await deleteObject(ref(storage, product.img));
-        } catch (e) {
-          console.warn('Could not delete old image from storage.', e);
-        }
-      }
     } catch (e) {
       alert('Could not remove product: ' + e.message);
     }

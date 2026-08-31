@@ -601,21 +601,10 @@
       <h3>Payment & Store Info</h3>
       <button class="ghost-btn" onclick="closeInfoPanel()">Close</button>
     </div>
-    <div class="info-grid">
-      <div class="mini-box">
-        <strong>MTN Mobile Money</strong>
-        <p class="muted">0257318181</p>
-        <p class="muted">Name: PATRICIA POKUAA YEBOAH</p>
-      </div>
-      <div class="mini-box">
-        <strong>Telecel Cash</strong>
-        <p class="muted">0205213018</p>
-        <p class="muted">Name: AMPONSAH LOUIS KYEREMEH</p>
-      </div>
-    </div>
+    <div class="info-grid" id="infoGrid"></div>
     <div class="actions">
       <button class="ghost-btn" onclick="openCart()">Go to Cart</button>
-      <a class="ghost-btn" style="text-align:center;text-decoration:none;display:block;" target="_blank" href="https://wa.me/233205213018">Message us on WhatsApp</a>
+      <a class="ghost-btn" id="waMessageLink" style="text-align:center;text-decoration:none;display:block;" target="_blank" href="#">Message us on WhatsApp</a>
     </div>
   </div>
 </div>
@@ -659,10 +648,49 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  const OWNER_WHATSAPP = '233205213018';
+  // Fallback values used until the live settings doc loads (and if it's
+  // ever missing) — kept in sync with what admin.html writes by default.
+  let OWNER_WHATSAPP = '233592121020';
+  let paymentMethods = [
+    { label: 'MTN Mobile Money', number: '0257318181', name: 'PATRICIA POKUAA YEBOAH' },
+    { label: 'Telecel Cash', number: '0205213018', name: 'AMPONSAH LOUIS KYEREMEH' }
+  ];
 
   let products = [];
   let cart = [];
+
+  function normalizePhoneForWa(phone) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    if (digits.startsWith('233')) return digits;
+    if (digits.startsWith('0')) return '233' + digits.slice(1);
+    return digits;
+  }
+
+  function renderPaymentInfo() {
+    const grid = document.getElementById('infoGrid');
+    grid.innerHTML = paymentMethods.map(pm => `
+      <div class="mini-box">
+        <strong>${pm.label}</strong>
+        <p class="muted">${pm.number}</p>
+        <p class="muted">Name: ${pm.name}</p>
+      </div>`).join('');
+    document.getElementById('waMessageLink').href = `https://wa.me/${OWNER_WHATSAPP}`;
+  }
+
+  // --- Live store settings (WhatsApp number + payment details) ---
+  // Kept in Firestore so the admin can change them from admin.html without
+  // touching any code, and every visitor sees the update immediately.
+  onSnapshot(doc(db, 'settings', 'store'), (snap) => {
+    if (snap.exists()) {
+      const data = snap.data();
+      if (data.whatsappNumber) OWNER_WHATSAPP = normalizePhoneForWa(data.whatsappNumber);
+      if (Array.isArray(data.payments) && data.payments.length) paymentMethods = data.payments;
+    }
+    renderPaymentInfo();
+  }, (error) => {
+    console.warn('Could not load store settings — using defaults.', error);
+    renderPaymentInfo();
+  });
 
   // --- Live product feed from Firestore ---
   // Every visitor's page updates automatically when the catalog changes —
@@ -946,6 +974,7 @@
   window.submitOrder = submitOrder;
 
   // --- Init ---
+  renderPaymentInfo();
   updateCartCount();
 </script>
 </body>
