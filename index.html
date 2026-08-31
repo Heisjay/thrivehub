@@ -210,6 +210,205 @@
     .ticker { animation: none; }
   }
 
+  /* ---------- Brand story (growing sprout animation) ---------- */
+  .story {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 56px 24px 8px;
+    display: grid;
+    grid-template-columns: .8fr 1.2fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .story-art {
+    justify-self: center;
+    width: 100%;
+    max-width: 340px;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 10px 10px 0 var(--gold-dim);
+    border: 2px solid var(--gold);
+  }
+  .story-art svg { width: 100%; height: auto; display: block; }
+  .story-copy h2 { font-size: 36px; margin: 0 0 16px; }
+  .story-copy p {
+    color: var(--paper-dim);
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 52ch;
+    margin: 0 0 14px;
+  }
+  .story-copy p:last-child { margin-bottom: 0; }
+  .story-copy .signoff {
+    font-family: 'Anton', sans-serif;
+    color: var(--gold);
+    font-size: 14px;
+    letter-spacing: .06em;
+  }
+
+  .scene-zoom {
+    transform-box: fill-box;
+    transform-origin: 50% 65%;
+    animation: dollyZoom 12s ease-in-out infinite;
+  }
+  .scene-plant {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: plantFade 12s ease-in-out infinite, plantSway 12s ease-in-out infinite;
+  }
+  .grow-sun-core, .grow-sun-halo, .grow-sun-glow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sunRise 12s ease-in-out infinite;
+  }
+  .grow-sun-glow { animation: sunRise 12s ease-in-out infinite, sunFlicker 3.4s ease-in-out infinite; }
+  .grow-crack {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    pathLength: 1;
+    animation: crackDraw 12s ease-in-out infinite;
+  }
+  .grow-root {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    pathLength: 1;
+    animation: rootDraw 12s ease-in-out infinite;
+  }
+  .grow-stem {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    pathLength: 1;
+    animation: stemDraw 12s ease-in-out infinite;
+  }
+  .grow-leaf-1 {
+    transform-box: fill-box;
+    transform-origin: bottom left;
+    animation: leafUnfurlL 12s ease-in-out infinite;
+  }
+  .grow-leaf-2 {
+    transform-box: fill-box;
+    transform-origin: bottom right;
+    animation: leafUnfurlR 12s ease-in-out infinite;
+  }
+  .grow-leaf-3 {
+    transform-box: fill-box;
+    transform-origin: bottom left;
+    animation: leafUnfurlL2 12s ease-in-out infinite;
+  }
+  .grow-leaf-4 {
+    transform-box: fill-box;
+    transform-origin: bottom right;
+    animation: leafUnfurlR2 12s ease-in-out infinite;
+  }
+  .grow-bloom {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bloomOpen 12s ease-in-out infinite;
+  }
+  .grow-petal {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: petalSpread 12s ease-in-out infinite;
+  }
+  .mote {
+    animation: moteFloat linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .mote:nth-child(1) { animation-duration: 6s; }
+  .mote:nth-child(2) { animation-duration: 7.5s; animation-delay: 1.2s; }
+  .mote:nth-child(3) { animation-duration: 5.2s; animation-delay: .6s; }
+  .mote:nth-child(4) { animation-duration: 8.4s; animation-delay: 2s; }
+  .mote:nth-child(5) { animation-duration: 6.8s; animation-delay: 3s; }
+
+  @keyframes dollyZoom {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.045); }
+  }
+  @keyframes sunRise {
+    0%, 100% { transform: translateY(14px); opacity: .35; }
+    45% { transform: translateY(0); opacity: 1; }
+    85% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes sunFlicker {
+    0%, 100% { opacity: .5; }
+    50% { opacity: .8; }
+  }
+  @keyframes plantFade {
+    0%, 5% { opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    96%, 100% { opacity: 0; }
+  }
+  @keyframes plantSway {
+    0%, 55% { transform: rotate(0deg); }
+    68% { transform: rotate(2deg); }
+    80% { transform: rotate(-1.5deg); }
+    92%, 100% { transform: rotate(0deg); }
+  }
+  @keyframes crackDraw {
+    0%, 4% { stroke-dashoffset: 1; }
+    16% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes rootDraw {
+    0%, 10% { stroke-dashoffset: 1; }
+    34% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes stemDraw {
+    0%, 10% { stroke-dashoffset: 1; }
+    46% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes leafUnfurlL {
+    0%, 32% { opacity: 0; transform: scale(.15) rotate(-70deg); }
+    46% { opacity: 1; transform: scale(1) rotate(0deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes leafUnfurlR {
+    0%, 36% { opacity: 0; transform: scale(.15) rotate(70deg); }
+    50% { opacity: 1; transform: scale(1) rotate(0deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes leafUnfurlL2 {
+    0%, 50% { opacity: 0; transform: scale(.15) rotate(-70deg); }
+    64% { opacity: 1; transform: scale(1) rotate(0deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes leafUnfurlR2 {
+    0%, 54% { opacity: 0; transform: scale(.15) rotate(70deg); }
+    68% { opacity: 1; transform: scale(1) rotate(0deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes bloomOpen {
+    0%, 62% { opacity: 0; transform: scale(0); }
+    76% { opacity: 1; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes petalSpread {
+    0%, 62% { transform: scale(0); }
+    80% { transform: scale(1); }
+    100% { transform: scale(1); }
+  }
+  @keyframes moteFloat {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    15% { opacity: .8; }
+    50% { transform: translateY(-30px) translateX(6px); opacity: .5; }
+    85% { opacity: .2; }
+    100% { transform: translateY(-60px) translateX(-4px); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene-zoom, .scene-plant, .grow-sun-core, .grow-sun-halo, .grow-sun-glow,
+    .grow-crack, .grow-root, .grow-stem, .grow-leaf-1, .grow-leaf-2, .grow-leaf-3,
+    .grow-leaf-4, .grow-bloom, .grow-petal, .mote { animation: none; }
+    .scene-plant { opacity: 1; }
+    .grow-crack, .grow-root, .grow-stem { stroke-dashoffset: 0; }
+    .grow-leaf-1, .grow-leaf-2, .grow-leaf-3, .grow-leaf-4, .grow-bloom { opacity: 1; transform: none; }
+    .grow-sun-core, .grow-sun-halo, .grow-sun-glow { transform: none; opacity: 1; }
+    .mote { display: none; }
+  }
+
   /* ---------- How it works ---------- */
   .how {
     max-width: 1160px;
@@ -480,6 +679,8 @@
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; padding-top: 40px; }
     .stamp { justify-self: start; }
+    .story { grid-template-columns: 1fr; text-align: center; }
+    .story-copy p { margin-left: auto; margin-right: auto; }
     .how { grid-template-columns: 1fr 1fr; }
     .cart-form, .info-grid, .product-meta, .actions { grid-template-columns: 1fr; }
     .brand { font-size: 21px; }
@@ -527,6 +728,100 @@
     <span>TEES</span><span>POLOS</span><span>BLACK</span><span>WHITE</span><span>LIMITED STOCK</span><span>PAY BY MOMO</span>
   </div>
 </div>
+
+<section class="story">
+  <div class="story-art" aria-hidden="true">
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--ink)" />
+          <stop offset="55%" stop-color="var(--ink-2)" />
+          <stop offset="100%" stop-color="#2a2116" />
+        </linearGradient>
+        <linearGradient id="soilGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3a2c1c" />
+          <stop offset="100%" stop-color="var(--ink)" />
+        </linearGradient>
+        <radialGradient id="sunGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FCE9B0" />
+          <stop offset="55%" stop-color="var(--gold)" />
+          <stop offset="100%" stop-color="var(--gold-dim)" />
+        </radialGradient>
+        <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#8DC96A" />
+          <stop offset="100%" stop-color="var(--leaf)" />
+        </linearGradient>
+      </defs>
+
+      <!-- sky -->
+      <rect x="0" y="0" width="300" height="300" fill="url(#skyGrad)" />
+
+      <!-- sun with soft halo -->
+      <g class="scene-zoom">
+        <circle class="grow-sun-glow" cx="215" cy="70" r="70" fill="var(--gold)" opacity=".18" />
+        <circle class="grow-sun-halo" cx="215" cy="70" r="46" fill="var(--gold)" opacity=".22" />
+        <circle class="grow-sun-core" cx="215" cy="70" r="26" fill="url(#sunGrad)" />
+
+        <!-- drifting light motes -->
+        <circle class="mote" cx="70" cy="120" r="1.8" fill="var(--gold)" />
+        <circle class="mote" cx="230" cy="150" r="1.4" fill="var(--gold)" />
+        <circle class="mote" cx="110" cy="90" r="1.6" fill="var(--paper)" />
+        <circle class="mote" cx="180" cy="130" r="1.3" fill="var(--gold)" />
+        <circle class="mote" cx="55" cy="170" r="1.5" fill="var(--paper)" />
+
+        <!-- cracked, hardened ground -->
+        <path d="M0,210 Q75,182 150,196 T300,202 L300,300 L0,300 Z" fill="url(#soilGrad)" />
+        <path d="M0,210 Q75,182 150,196 T300,202" fill="none" stroke="#1a140d" stroke-width="2" opacity=".6" />
+
+        <!-- crack network radiating from the opening -->
+        <path class="grow-crack" d="M150,196 C138,204 128,206 112,222" fill="none" stroke="var(--rust)" stroke-width="2.4" stroke-linecap="round" pathLength="1" />
+        <path class="grow-crack" d="M150,196 C163,203 172,204 189,218" fill="none" stroke="var(--rust)" stroke-width="2.4" stroke-linecap="round" pathLength="1" />
+        <path class="grow-crack" d="M150,196 C146,208 148,220 140,236" fill="none" stroke="var(--rust)" stroke-width="1.8" stroke-linecap="round" pathLength="1" />
+        <path class="grow-crack" d="M150,196 C155,210 158,222 168,238" fill="none" stroke="var(--rust)" stroke-width="1.8" stroke-linecap="round" pathLength="1" />
+        <path class="grow-crack" d="M112,222 C104,228 98,232 88,242" fill="none" stroke="var(--rust)" stroke-width="1.4" stroke-linecap="round" pathLength="1" />
+        <path class="grow-crack" d="M189,218 C198,224 205,229 214,238" fill="none" stroke="var(--rust)" stroke-width="1.4" stroke-linecap="round" pathLength="1" />
+
+        <!-- small stones for ground texture -->
+        <ellipse cx="95" cy="230" rx="5" ry="3" fill="#4a3a26" opacity=".8" />
+        <ellipse cx="205" cy="234" rx="4" ry="2.5" fill="#4a3a26" opacity=".8" />
+        <ellipse cx="60" cy="250" rx="6" ry="3.5" fill="#3a2c1c" opacity=".7" />
+        <ellipse cx="235" cy="252" rx="5" ry="3" fill="#3a2c1c" opacity=".7" />
+
+        <ellipse cx="150" cy="196" rx="10" ry="4" fill="var(--ink)" />
+
+        <!-- the sprout: roots reaching down, stem and leaves reaching up -->
+        <g class="scene-plant">
+          <path class="grow-root" d="M150,196 C146,206 138,214 128,224" fill="none" stroke="#8a6a45" stroke-width="2" stroke-linecap="round" pathLength="1" />
+          <path class="grow-root" d="M150,196 C154,208 160,216 168,228" fill="none" stroke="#8a6a45" stroke-width="2" stroke-linecap="round" pathLength="1" />
+          <path class="grow-root" d="M150,196 C150,210 150,218 150,230" fill="none" stroke="#8a6a45" stroke-width="1.6" stroke-linecap="round" pathLength="1" />
+
+          <path class="grow-stem" d="M150,196 C150,168 142,150 148,122 C153,98 150,80 150,58" fill="none" stroke="var(--leaf)" stroke-width="4.5" stroke-linecap="round" pathLength="1" />
+
+          <path class="grow-leaf-1" d="M147,158 C120,150 100,163 96,182 C122,184 143,174 147,158 Z" fill="url(#leafGrad)" />
+          <path class="grow-leaf-2" d="M149,140 C176,131 197,143 202,162 C176,165 154,156 149,140 Z" fill="url(#leafGrad)" />
+          <path class="grow-leaf-3" d="M149,108 C126,101 109,111 104,127 C126,130 145,122 149,108 Z" fill="url(#leafGrad)" />
+          <path class="grow-leaf-4" d="M150,92 C173,84 191,94 196,111 C173,114 154,105 150,92 Z" fill="url(#leafGrad)" />
+
+          <!-- bloom at the top: rising above it all -->
+          <g class="grow-bloom" transform="translate(150,58)">
+            <g transform="rotate(0)"><path class="grow-petal" d="M0,0 C4,-9 4,-16 0,-22 C-4,-16 -4,-9 0,0 Z" fill="var(--gold)" /></g>
+            <g transform="rotate(72)"><path class="grow-petal" d="M0,0 C4,-9 4,-16 0,-22 C-4,-16 -4,-9 0,0 Z" fill="var(--gold)" /></g>
+            <g transform="rotate(144)"><path class="grow-petal" d="M0,0 C4,-9 4,-16 0,-22 C-4,-16 -4,-9 0,0 Z" fill="var(--gold)" /></g>
+            <g transform="rotate(216)"><path class="grow-petal" d="M0,0 C4,-9 4,-16 0,-22 C-4,-16 -4,-9 0,0 Z" fill="var(--gold)" /></g>
+            <g transform="rotate(288)"><path class="grow-petal" d="M0,0 C4,-9 4,-16 0,-22 C-4,-16 -4,-9 0,0 Z" fill="var(--gold)" /></g>
+            <circle r="5" fill="#FCE9B0" />
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="story-copy">
+    <h2>Rooted in hard ground.</h2>
+    <p>The soil isn't always kind. It cracks, it hardens, it gives you every reason to stay buried. THRIVE was built on the idea that growth happens anyway — that you can break through what should have stopped you and keep rising, season after season.</p>
+    <p>Every piece carries that same image on the back: a sprout pushing up through cracked earth. Not because life gets easier, but because you keep growing through it.</p>
+    <span class="signoff">THRIVE HUB · GROWN, NOT GIVEN</span>
+  </div>
+</section>
 
 <div class="how">
   <div class="how-step"><span class="n">01</span><p>Add your tee to cart and pick a size.</p></div>
@@ -768,7 +1063,7 @@
               </div>
               <div>
                 <label>Quantity</label>
-                <input type="number" id="qty-${product.id}" value="1" min="1" />
+                <input type="number" id="qty-${product.id}" value="1" min="1" max="${product.stock || 0}" />
               </div>
             </div>
             <div class="actions">
@@ -784,11 +1079,25 @@
     const product = products.find(p => p.id === productId);
     const size = document.getElementById(`size-${productId}`).value;
     const qtyInput = document.getElementById(`qty-${productId}`);
-    const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+    let qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
 
     if (!product) return;
 
+    const stock = product.stock || 0;
     const existing = cart.find(item => item.productId === productId && item.size === size);
+    const alreadyInCart = existing ? existing.qty : 0;
+
+    // Never let the cart hold more of this item than is actually in stock.
+    if (alreadyInCart + qty > stock) {
+      qty = Math.max(0, stock - alreadyInCart);
+      if (qty <= 0) {
+        alert(`Sorry, only ${stock} of ${product.name} available, and you already have that many in your cart.`);
+        qtyInput.value = 1;
+        return;
+      }
+      alert(`Only ${stock} of ${product.name} available. Added ${qty} to reach the maximum you can order.`);
+    }
+
     if (existing) {
       existing.qty += qty;
     } else {
@@ -803,6 +1112,7 @@
       });
     }
 
+    qtyInput.value = 1;
     updateCartCount();
     openCart();
   }
