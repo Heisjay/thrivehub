@@ -575,6 +575,7 @@
         <select id="paymentOption">
           <option>MTN Mobile Money</option>
           <option>Telecel Cash</option>
+          <option>Bank Transfer</option>
         </select>
       </div>
       <div>
@@ -589,7 +590,8 @@
     </div>
 
     <div class="actions" style="margin-top:18px;">
-      <button class="action-btn" onclick="submitOrder()">Send Order to WhatsApp</button>
+      <button class="action-btn" onclick="submitOrder('whatsapp')">Send Order to WhatsApp</button>
+      <button class="ghost-btn" onclick="submitOrder('sms')">Send Order via SMS instead</button>
       <button class="ghost-btn" onclick="clearCart()">Clear Cart</button>
     </div>
   </div>
@@ -615,7 +617,21 @@
       <h3>Order Sent</h3>
       <button class="ghost-btn" onclick="closeThanks()">Close</button>
     </div>
-    <p>Your order details have been prepared for WhatsApp. Please complete your payment manually using your selected option.</p>
+    <p>Your order details have been prepared for WhatsApp.</p>
+
+    <div class="summary-box" id="payNowBox">
+      <strong>Complete Your Payment</strong>
+      <p class="muted" id="payNowMethod" style="margin:6px 0 0;"></p>
+      <p class="muted" id="payNowDetails" style="margin:2px 0 0;"></p>
+      <p class="muted" style="margin:10px 0 0;">Amount: <strong>GHS <span id="payNowAmount">0</span></strong></p>
+      <div class="actions" style="margin-top:12px;">
+        <button class="ghost-btn" onclick="copyPayNowNumber()">Copy MoMo Number</button>
+        <button class="ghost-btn" onclick="copyPayNowAmount()">Copy Amount</button>
+      </div>
+      <a class="action-btn" id="payNowDialBtn" style="text-align:center;text-decoration:none;display:block;margin-top:10px;" href="#">Dial to Send Money Now</a>
+      <div class="copy-note" id="payNowNote">Opens your phone's dialer with the Mobile Money menu — select Send Money, paste in the number and amount, then enter your PIN to finish. We never see or ask for your PIN.</div>
+    </div>
+
     <div class="summary-box">
       <strong>Thank-you message</strong>
       <p id="thankYouText" class="muted" style="margin-bottom:0;"></p>
@@ -653,7 +669,8 @@
   let OWNER_WHATSAPP = '233592121020';
   let paymentMethods = [
     { label: 'MTN Mobile Money', number: '0257318181', name: 'PATRICIA POKUAA YEBOAH' },
-    { label: 'Telecel Cash', number: '0205213018', name: 'AMPONSAH LOUIS KYEREMEH' }
+    { label: 'Telecel Cash', number: '0205213018', name: 'AMPONSAH LOUIS KYEREMEH' },
+    { label: 'Bank Transfer', number: 'Add account number in Admin → Settings', name: 'Add account name in Admin → Settings' }
   ];
 
   let products = [];
@@ -905,12 +922,73 @@
   }
   window.closeThanks = closeThanks;
 
+  // --- "Pay now" helper on the thank-you screen ---
+  // There's no free way to auto-complete a Mobile Money payment from a
+  // website (that needs a paid payment gateway) — but we can get the
+  // customer one tap from their phone's Mobile Money menu, with the right
+  // number and amount already copied so they just paste them in.
+  let payNowNumber = '';
+  let payNowAmountValue = 0;
+
+  function ussdDialCodeFor(label) {
+    const l = (label || '').toLowerCase();
+    if (l.includes('mtn')) return '*170#';
+    if (l.includes('telecel') || l.includes('vodafone')) return '*110#';
+    if (l.includes('airteltigo') || l.includes('airtel') || l.includes('tigo')) return '*110#';
+    return null;
+  }
+
+  function populatePayNow(paymentOption, total) {
+    const match = paymentMethods.find(pm =>
+      (pm.label || '').toLowerCase().includes((paymentOption || '').toLowerCase().split(' ')[0])
+    ) || paymentMethods[0];
+
+    payNowNumber = match ? match.number : '';
+    payNowAmountValue = total;
+
+    document.getElementById('payNowMethod').innerText = match ? match.label : paymentOption;
+    document.getElementById('payNowDetails').innerText = match ? `${match.number} — ${match.name}` : 'Payment details unavailable — see Payment Info.';
+    document.getElementById('payNowAmount').innerText = total;
+
+    const dialBtn = document.getElementById('payNowDialBtn');
+    const noteEl = document.getElementById('payNowNote');
+    const code = match ? ussdDialCodeFor(match.label) : null;
+    if (code) {
+      dialBtn.style.display = 'block';
+      dialBtn.href = `tel:${encodeURIComponent(code)}`;
+      dialBtn.innerText = `Dial ${code} to Send Money Now`;
+      noteEl.innerText = "Opens your phone's dialer with the Mobile Money menu — select Send Money, paste in the number and amount, then enter your PIN to finish. We never see or ask for your PIN.";
+    } else {
+      dialBtn.style.display = 'none';
+      noteEl.innerText = 'Copy the account details above and complete the transfer using your bank\'s app or USSD code.';
+    }
+  }
+
+  async function copyPayNowNumber() {
+    const copied = await safeCopyText(payNowNumber);
+    alert(copied ? 'MoMo number copied.' : 'Clipboard access was blocked. The number was shown for manual copy.');
+  }
+  window.copyPayNowNumber = copyPayNowNumber;
+
+  async function copyPayNowAmount() {
+    const copied = await safeCopyText(String(payNowAmountValue));
+    alert(copied ? 'Amount copied.' : 'Clipboard access was blocked. The amount was shown for manual copy.');
+  }
+  window.copyPayNowAmount = copyPayNowAmount;
+
   // --- Order submission ---
   // Writes the order + decrements stock in Firestore (so every visitor's
-  // stock counts stay in sync), then always sends the WhatsApp message
-  // regardless of whether the Firestore write succeeded — the WhatsApp
-  // message reaching you is the part that must never fail silently.
-  async function submitOrder() {
+  // stock counts stay in sync), then always sends the message regardless
+  // of whether the Firestore write succeeded — the message reaching you is
+  // the part that must never fail silently.
+  //
+  // channel is 'whatsapp' or 'sms'. For WhatsApp specifically: most mobile
+  // browsers silently block window.open() if it happens after an `await`,
+  // because the tap-to-open permission only lasts for the synchronous part
+  // of the click handler. That's why messages weren't actually sending —
+  // opening the tab now, immediately, before any awaiting, and only filling
+  // in its destination once the message is ready fixes it.
+  async function submitOrder(channel) {
     if (!cart.length) {
       alert('Your cart is empty.');
       return;
@@ -926,6 +1004,9 @@
       alert('Please fill in your name, contact, and delivery location.');
       return;
     }
+
+    // Must happen synchronously, right here, before any await — see note above.
+    const waWindow = channel === 'whatsapp' ? window.open('', '_blank') : null;
 
     const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
     const orderItems = cart.map(item => ({
@@ -955,16 +1036,33 @@
         });
       });
     } catch (e) {
-      console.warn('Could not save order to Firebase — continuing with WhatsApp only.', e);
+      console.warn('Could not save order to Firebase — continuing with the order message anyway.', e);
     }
 
-    const itemLines = cart.map(item => `${item.name} - ${item.color} - ${item.size} - Qty ${item.qty}`).join('%0A');
-    const message = `New THRIVE HUB order:%0AName: ${encodeURIComponent(name)}%0AContact: ${encodeURIComponent(contact)}%0ALocation: ${encodeURIComponent(location)}%0APayment Option: ${encodeURIComponent(paymentOption)}%0APreferred Contact Time: ${encodeURIComponent(contactTime)}%0AItems:%0A${itemLines}%0ATotal: GHS ${total}`;
+    const itemLines = cart.map(item => `${item.name} - ${item.color} - ${item.size} - Qty ${item.qty}`).join('\n');
+    const message = `New THRIVE HUB order:\nName: ${name}\nContact: ${contact}\nLocation: ${location}\nPayment Option: ${paymentOption}\nPreferred Contact Time: ${contactTime}\nItems:\n${itemLines}\nTotal: GHS ${total}`;
 
     document.getElementById('thankYouText').innerText = buildThankYouMessage(name);
+    populatePayNow(paymentOption, total);
     document.getElementById('thanksModal').classList.add('open');
 
-    window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${message}`, '_blank');
+    if (channel === 'sms') {
+      // sms: links aren't subject to popup blocking the way window.open()
+      // is, so a direct navigation is enough — and it leaves this page
+      // intact once the customer returns from their messaging app.
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const separator = isIOS ? '&' : '?';
+      window.location.href = `sms:+${OWNER_WHATSAPP}${separator}body=${encodeURIComponent(message)}`;
+    } else {
+      const waUrl = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(message)}`;
+      if (waWindow) {
+        waWindow.location.href = waUrl;
+      } else {
+        // Popup was blocked anyway — fall back to navigating this tab so
+        // the order still reaches WhatsApp rather than silently failing.
+        window.location.href = waUrl;
+      }
+    }
 
     cart = [];
     updateCartCount();
