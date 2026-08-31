@@ -3,20 +3,21 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>THRIVE HUB — Catalog Admin (local only)</title>
+<title>THRIVE HUB — Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #17140F;
-    --ink-2: #221E17;
-    --paper: #F3EEE1;
-    --stone: #8A8377;
-    --flame: #E2521C;
-    --flame-dim: #B8431A;
+    --ink: #0E1710;
+    --ink-2: #17241A;
+    --paper: #F4EFDD;
+    --stone: #8C9384;
+    --gold: #D8AE43;
+    --gold-dim: #B48F31;
     --rust: #C1583F;
-    --rule: rgba(243,238,225,.16);
+    --leaf: #5A9E3D;
+    --rule: rgba(244,239,221,.14);
     --radius: 2px;
   }
   * { box-sizing: border-box; }
@@ -28,13 +29,13 @@
     min-height: 100vh;
   }
   h1, h2, h3 { font-family: 'Anton', sans-serif; text-transform: uppercase; font-weight: 400; letter-spacing: .01em; }
-  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 24px 100px; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 24px 100px; }
   header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--paper); padding-bottom: 16px; margin-bottom: 24px; }
   header h1 { font-size: 26px; margin: 0; }
   .warn {
     background: var(--ink-2);
     border: 1px solid var(--rule);
-    border-left: 3px solid var(--flame);
+    border-left: 3px solid var(--gold);
     padding: 14px 16px;
     font-size: 13.5px;
     color: var(--stone);
@@ -43,12 +44,13 @@
     border-radius: var(--radius);
   }
   .gate {
-    max-width: 420px;
+    max-width: 380px;
     margin: 100px auto;
     text-align: center;
   }
   .gate p { color: var(--stone); font-size: 14px; }
-  label { display: block; font-size: 12px; color: var(--stone); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 5px; }
+  .gate input { margin-bottom: 12px; }
+  label { display: block; font-size: 12px; color: var(--stone); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 5px; text-align: left; }
   input, select, textarea {
     width: 100%;
     padding: 11px 12px;
@@ -60,7 +62,7 @@
     font-family: 'Work Sans', sans-serif;
     font-size: 14px;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--flame); }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
   button {
     font-family: 'Work Sans', sans-serif;
     border-radius: var(--radius);
@@ -70,12 +72,19 @@
     cursor: pointer;
     border: 2px solid transparent;
   }
-  .btn-solid { background: var(--flame); color: var(--ink); border-color: var(--flame); }
-  .btn-solid:hover { background: var(--flame-dim); }
+  .btn-solid { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .btn-solid:hover { background: var(--gold-dim); }
   .btn-ghost { background: transparent; color: var(--paper); border-color: var(--paper); }
   .btn-ghost:hover { background: var(--paper); color: var(--ink); }
   .btn-danger { background: transparent; color: var(--rust); border-color: var(--rust); }
   .btn-danger:hover { background: var(--rust); color: var(--ink); }
+  button[disabled] { opacity: .5; cursor: not-allowed; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+  .tab-btn { background: transparent; border: 2px solid var(--rule); color: var(--stone); }
+  .tab-btn.active { border-color: var(--gold); color: var(--gold); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
 
   .product-card {
     background: var(--ink-2);
@@ -89,206 +98,405 @@
   .row-top { display: flex; gap: 16px; align-items: flex-start; }
   .thumb {
     width: 84px; height: 84px; object-fit: cover; border-radius: var(--radius);
-    border: 1px solid var(--rule); background: #2a251d; flex-shrink: 0;
+    border: 1px solid var(--rule); background: #1b2a1e; flex-shrink: 0;
   }
   .field-wrap { flex: 1; }
-  .card-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .card-actions { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+  .save-status { font-size: 12.5px; color: var(--leaf); }
 
-  .section-title { display: flex; justify-content: space-between; align-items: center; margin: 32px 0 14px; }
+  .section-title { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 14px; }
   .section-title h2 { font-size: 20px; margin: 0; }
-
-  .export-box textarea { height: 160px; font-family: monospace; font-size: 12.5px; margin-top: 10px; }
-  .export-actions { display: flex; gap: 10px; margin-top: 12px; }
   .note { font-size: 13px; color: var(--stone); margin-top: 10px; line-height: 1.6; }
+
+  .order-card {
+    background: var(--ink-2);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .order-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .order-head strong { font-family: 'Anton'; font-size: 15px; letter-spacing: .02em; }
+  .status-pill {
+    display: inline-block; padding: 4px 10px; border-radius: var(--radius);
+    font-size: 11px; font-weight: 700; text-transform: uppercase; border: 1px solid currentColor;
+  }
+  .status-new { color: var(--gold); }
+  .status-fulfilled { color: var(--leaf); }
+  .order-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
 
 <div id="gateScreen" class="gate">
   <h1>THRIVE HUB Admin</h1>
-  <p>This tool is for your own local use only — don't publish or link to it. Enter your admin passphrase to continue.</p>
-  <input id="gatePass" type="password" placeholder="Passphrase" style="margin-bottom:12px;" />
-  <button class="btn-solid" style="width:100%;" onclick="tryUnlock()">Unlock</button>
-  <p class="note">This is a soft gate, not real security — anyone with this file can read the passphrase in the page source. Keep admin.html off the public GitHub Pages site (see README).</p>
+  <p>Sign in with the admin account you created in Firebase Authentication.</p>
+  <input id="gateEmail" type="email" placeholder="Email" autocomplete="username" />
+  <input id="gatePass" type="password" placeholder="Password" autocomplete="current-password" />
+  <button class="btn-solid" style="width:100%;" onclick="doLogin()">Sign in</button>
+  <p id="gateError" class="note" style="color:var(--rust);"></p>
+  <p class="note">Don't have an account yet? Create one in the Firebase console under Authentication → Users, or see the README.</p>
 </div>
 
 <div class="wrap" id="adminScreen" style="display:none;">
   <header>
-    <h1>Catalog Admin</h1>
-    <span style="color:var(--stone);font-size:13px;">local only — not part of the live site</span>
+    <h1>THRIVE HUB Admin</h1>
+    <button class="btn-ghost" onclick="doLogout()">Sign out</button>
   </header>
 
   <div class="warn">
-    This page edits a copy of your catalog <strong>in this browser tab only</strong>. Nothing here touches your live
-    GitHub Pages site automatically. When you're done, scroll down, click <strong>Export products.js</strong>, and
-    replace that file in your repo, then commit + push.
+    Products and orders are stored live in Firebase — changes here appear on the storefront immediately, no
+    file editing or redeploying required.
   </div>
 
-  <div class="section-title">
-    <h2>Products</h2>
-    <button class="btn-solid" onclick="addBlankProduct()">+ Add Product</button>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtnProducts" onclick="switchTab('products')">Products</button>
+    <button class="tab-btn" id="tabBtnOrders" onclick="switchTab('orders')">Orders</button>
   </div>
 
-  <div id="productList"></div>
-
-  <div class="section-title">
-    <h2>Export</h2>
-  </div>
-  <div class="export-box">
-    <p class="note">This is the exact content that should go in <strong>products.js</strong>.</p>
-    <textarea id="exportText" readonly></textarea>
-    <div class="export-actions">
-      <button class="btn-solid" onclick="copyExport()">Copy to clipboard</button>
-      <button class="btn-ghost" onclick="downloadExport()">Download products.js</button>
-      <button class="btn-ghost" onclick="refreshExport()">Refresh preview</button>
+  <div class="tab-panel active" id="tabProducts">
+    <div class="section-title">
+      <h2>Products</h2>
+      <button class="btn-solid" onclick="addBlankProduct()">+ Add Product</button>
     </div>
+    <div id="productList"><p class="note">Loading products…</p></div>
+    <div id="seedRow" style="display:none;margin-top:14px;">
+      <button class="btn-ghost" onclick="seedStarterCatalog()">Seed starter catalog (Tees &amp; Polos)</button>
+      <p class="note">One-click add of the 4 THRIVE products (Black/White Tee, Black/White Polo) using the photos already in this repo.</p>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tabOrders">
+    <div class="section-title">
+      <h2>Orders</h2>
+    </div>
+    <div id="orderList"><p class="note">Loading orders…</p></div>
   </div>
 </div>
 
-<script src="products.js"></script>
-<script>
-  // Cosmetic gate only — see warning text above.
-  const ADMIN_PASSPHRASE = 'thrive123';
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot,
+    query, orderBy
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import {
+    getStorage, ref, uploadBytes, getDownloadURL, deleteObject
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-  function tryUnlock() {
-    const val = document.getElementById('gatePass').value;
-    if (val !== ADMIN_PASSPHRASE) {
-      alert('Wrong passphrase.');
-      return;
+  const firebaseConfig = {
+    apiKey: "AIzaSyD4Akp8zS9pQEzlRx_Mco9LryOpGfZrIU4",
+    authDomain: "thrivehub-e7160.firebaseapp.com",
+    projectId: "thrivehub-e7160",
+    storageBucket: "thrivehub-e7160.firebasestorage.app",
+    messagingSenderId: "9574010552",
+    appId: "1:9574010552:web:5853d7cbb7420ec7d02e4d",
+    measurementId: "G-F65VXHKX7P"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  let products = [];
+  let unsubProducts = null;
+  let unsubOrders = null;
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      document.getElementById('gateScreen').style.display = 'none';
+      document.getElementById('adminScreen').style.display = 'block';
+      startListening();
+    } else {
+      document.getElementById('gateScreen').style.display = 'block';
+      document.getElementById('adminScreen').style.display = 'none';
+      if (unsubProducts) unsubProducts();
+      if (unsubOrders) unsubOrders();
     }
-    document.getElementById('gateScreen').style.display = 'none';
-    document.getElementById('adminScreen').style.display = 'block';
-    renderProductList();
-    refreshExport();
+  });
+
+  async function doLogin() {
+    const email = document.getElementById('gateEmail').value.trim();
+    const pass = document.getElementById('gatePass').value;
+    const errEl = document.getElementById('gateError');
+    errEl.textContent = '';
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch (e) {
+      errEl.textContent = 'Sign-in failed — check the email and password.';
+      console.warn(e);
+    }
+  }
+  window.doLogin = doLogin;
+
+  async function doLogout() {
+    await signOut(auth);
+  }
+  window.doLogout = doLogout;
+
+  function switchTab(name) {
+    document.getElementById('tabProducts').classList.toggle('active', name === 'products');
+    document.getElementById('tabOrders').classList.toggle('active', name === 'orders');
+    document.getElementById('tabBtnProducts').classList.toggle('active', name === 'products');
+    document.getElementById('tabBtnOrders').classList.toggle('active', name === 'orders');
+  }
+  window.switchTab = switchTab;
+
+  function startListening() {
+    const productsQuery = query(collection(db, 'products'), orderBy('name'));
+    unsubProducts = onSnapshot(productsQuery, (snap) => {
+      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderProductList();
+    }, (err) => {
+      document.getElementById('productList').innerHTML = `<p class="note" style="color:var(--rust);">Could not load products: ${err.message}</p>`;
+    });
+
+    const ordersQuery = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+    unsubOrders = onSnapshot(ordersQuery, (snap) => {
+      renderOrderList(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    }, (err) => {
+      document.getElementById('orderList').innerHTML = `<p class="note" style="color:var(--rust);">Could not load orders: ${err.message}</p>`;
+    });
   }
 
-  let products = (window.THRIVE_PRODUCTS && window.THRIVE_PRODUCTS.length)
-    ? JSON.parse(JSON.stringify(window.THRIVE_PRODUCTS))
-    : [];
+  // --- Products ---
+  function escapeAttr(str) {
+    return String(str ?? '').replace(/"/g, '&quot;');
+  }
 
   function renderProductList() {
     const wrap = document.getElementById('productList');
-    wrap.innerHTML = '';
+    document.getElementById('seedRow').style.display = products.length ? 'none' : 'block';
 
     if (!products.length) {
-      wrap.innerHTML = '<p class="note">No products yet — click "+ Add Product" to start.</p>';
+      wrap.innerHTML = '<p class="note">No products yet — click "+ Add Product", or seed the starter catalog below.</p>';
       return;
     }
 
-    products.forEach((p, i) => {
+    wrap.innerHTML = '';
+    products.forEach((p) => {
       const card = document.createElement('div');
       card.className = 'product-card';
       card.innerHTML = `
         <div class="row-top">
-          <img class="thumb" id="thumb-${i}" src="${p.img || ''}" alt="" />
+          <img class="thumb" id="thumb-${p.id}" src="${p.img || ''}" alt="" />
           <div class="field-wrap">
             <div class="grid2">
               <div>
                 <label>Product name</label>
-                <input value="${escapeAttr(p.name)}" oninput="updateField(${i},'name',this.value)" />
+                <input id="name-${p.id}" value="${escapeAttr(p.name)}" />
               </div>
               <div>
                 <label>Color</label>
-                <input value="${escapeAttr(p.color)}" oninput="updateField(${i},'color',this.value)" />
+                <input id="color-${p.id}" value="${escapeAttr(p.color)}" />
               </div>
               <div>
                 <label>Price (GHS)</label>
-                <input type="number" min="1" value="${p.price}" oninput="updateField(${i},'price',parseInt(this.value,10)||0)" />
+                <input id="price-${p.id}" type="number" min="1" value="${p.price}" />
               </div>
               <div>
                 <label>Stock</label>
-                <input type="number" min="0" value="${p.stock}" oninput="updateField(${i},'stock',Math.max(0,parseInt(this.value,10)||0))" />
+                <input id="stock-${p.id}" type="number" min="0" value="${p.stock}" />
               </div>
               <div class="full">
                 <label>Sizes (comma separated)</label>
-                <input value="${escapeAttr(p.sizes.join(', '))}" oninput="updateField(${i},'sizes',this.value.split(',').map(s=>s.trim()).filter(Boolean))" />
+                <input id="sizes-${p.id}" value="${escapeAttr((p.sizes || []).join(', '))}" />
               </div>
               <div class="full">
-                <label>Photo (uploads embed directly into products.js)</label>
-                <input type="file" accept="image/*" onchange="handleImage(event, ${i})" />
+                <label>Photo</label>
+                <input type="file" accept="image/*" onchange="handleImage(event, '${p.id}')" />
               </div>
             </div>
           </div>
         </div>
         <div class="card-actions">
-          <button class="btn-danger" onclick="removeProduct(${i})">Remove product</button>
+          <button class="btn-solid" onclick="saveProduct('${p.id}')">Save changes</button>
+          <button class="btn-danger" onclick="removeProduct('${p.id}')">Remove product</button>
+          <span class="save-status" id="status-${p.id}"></span>
         </div>
       `;
       wrap.appendChild(card);
     });
   }
 
-  function escapeAttr(str) {
-    return String(str ?? '').replace(/"/g, '&quot;');
-  }
+  async function saveProduct(id) {
+    const name = document.getElementById(`name-${id}`).value.trim();
+    const color = document.getElementById(`color-${id}`).value.trim();
+    const price = parseInt(document.getElementById(`price-${id}`).value, 10) || 0;
+    const stock = Math.max(0, parseInt(document.getElementById(`stock-${id}`).value, 10) || 0);
+    const sizes = document.getElementById(`sizes-${id}`).value.split(',').map(s => s.trim()).filter(Boolean);
 
-  function updateField(index, field, value) {
-    products[index][field] = value;
-    refreshExport();
+    try {
+      await updateDoc(doc(db, 'products', id), { name, color, price, stock, sizes });
+      const statusEl = document.getElementById(`status-${id}`);
+      statusEl.textContent = 'Saved.';
+      setTimeout(() => { statusEl.textContent = ''; }, 2000);
+    } catch (e) {
+      alert('Could not save: ' + e.message);
+    }
   }
+  window.saveProduct = saveProduct;
 
-  function handleImage(event, index) {
+  async function handleImage(event, id) {
     const file = event.target.files[0];
     if (!file) return;
-    if (file.size > 600 * 1024) {
-      const proceed = confirm('That image is larger than 600KB. Large images make products.js heavy and slow to load. Continue anyway?');
+    if (file.size > 2 * 1024 * 1024) {
+      const proceed = confirm('That image is larger than 2MB. Continue uploading anyway?');
       if (!proceed) return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      products[index].img = reader.result;
-      document.getElementById(`thumb-${index}`).src = reader.result;
-      refreshExport();
-    };
-    reader.readAsDataURL(file);
+    const statusEl = document.getElementById(`status-${id}`);
+    statusEl.textContent = 'Uploading photo…';
+    try {
+      const path = `product-images/${id}-${Date.now()}-${file.name}`;
+      const storageRef = ref(storage, path);
+      await uploadBytes(storageRef, file);
+      const url = await getDownloadURL(storageRef);
+      await updateDoc(doc(db, 'products', id), { img: url });
+      document.getElementById(`thumb-${id}`).src = url;
+      statusEl.textContent = 'Photo uploaded and saved.';
+      setTimeout(() => { statusEl.textContent = ''; }, 2500);
+    } catch (e) {
+      statusEl.textContent = '';
+      alert('Photo upload failed: ' + e.message);
+    }
+  }
+  window.handleImage = handleImage;
+
+  async function addBlankProduct() {
+    try {
+      await addDoc(collection(db, 'products'), {
+        name: 'New Product', color: '', price: 80, stock: 0,
+        sizes: ['Small', 'Medium', 'Large', 'XL', '2XL'], img: ''
+      });
+    } catch (e) {
+      alert('Could not add product: ' + e.message);
+    }
+  }
+  window.addBlankProduct = addBlankProduct;
+
+  async function seedStarterCatalog() {
+    const starter = [
+      { name: 'THRIVE Tee — Black', color: 'Black', price: 80, stock: 10, img: 'tee-black-back.jpg', sizes: ['Small','Medium','Large','XL','2XL'] },
+      { name: 'THRIVE Tee — White', color: 'White', price: 80, stock: 10, img: 'tee-white-back.jpg', sizes: ['Small','Medium','Large','XL','2XL'] },
+      { name: 'THRIVE Polo — Black', color: 'Black', price: 110, stock: 8, img: 'polo-black-back.jpg', sizes: ['Small','Medium','Large','XL','2XL'] },
+      { name: 'THRIVE Polo — White', color: 'White', price: 110, stock: 8, img: 'polo-white-back.jpg', sizes: ['Small','Medium','Large','XL','2XL'] }
+    ];
+    try {
+      await Promise.all(starter.map(p => addDoc(collection(db, 'products'), p)));
+    } catch (e) {
+      alert('Could not seed catalog: ' + e.message);
+    }
+  }
+  window.seedStarterCatalog = seedStarterCatalog;
+
+  async function removeProduct(id) {
+    const product = products.find(p => p.id === id);
+    if (!confirm(`Remove "${product ? product.name : 'this product'}"?`)) return;
+    try {
+      await deleteDoc(doc(db, 'products', id));
+      if (product && product.img && product.img.includes('firebasestorage')) {
+        try {
+          await deleteObject(ref(storage, product.img));
+        } catch (e) {
+          console.warn('Could not delete old image from storage.', e);
+        }
+      }
+    } catch (e) {
+      alert('Could not remove product: ' + e.message);
+    }
+  }
+  window.removeProduct = removeProduct;
+
+  // --- Orders ---
+  function normalizePhoneForWa(phone) {
+    const digits = String(phone).replace(/\D/g, '');
+    if (digits.startsWith('233')) return digits;
+    if (digits.startsWith('0')) return '233' + digits.slice(1);
+    return digits;
   }
 
-  function addBlankProduct() {
-    const id = 'product-' + Date.now().toString(36);
-    products.push({ id, name: 'New Product', color: '', price: 80, img: '', stock: 0, sizes: ['Small','Medium','Large','XL','2XL'] });
-    renderProductList();
-    refreshExport();
+  function buildThankYouMessage(name) {
+    return `Thank you for shopping with THRIVE HUB, ${name}. Your order has been received. We will contact you shortly to confirm delivery details.`;
   }
 
-  function removeProduct(index) {
-    if (!confirm(`Remove "${products[index].name}"?`)) return;
-    products.splice(index, 1);
-    renderProductList();
-    refreshExport();
-  }
-
-  function buildExportText() {
-    const body = JSON.stringify(products, null, 2);
-    return `/**\n * THRIVE HUB — product catalog\n * Generated by admin.html — replace products.js in your repo with this file, then commit + push.\n */\nwindow.THRIVE_PRODUCTS = ${body};\n`;
-  }
-
-  function refreshExport() {
-    document.getElementById('exportText').value = buildExportText();
-  }
-
-  async function copyExport() {
-    const text = document.getElementById('exportText').value;
+  async function safeCopyText(text) {
     try {
       await navigator.clipboard.writeText(text);
-      alert('Copied. Paste this into products.js in your repo.');
+      return true;
     } catch (e) {
-      document.getElementById('exportText').select();
-      alert('Could not use the clipboard automatically — the text is selected, press Ctrl/Cmd+C to copy.');
+      window.prompt('Copy this text manually:', text);
+      return false;
     }
   }
 
-  function downloadExport() {
-    const text = document.getElementById('exportText').value;
-    const blob = new Blob([text], { type: 'text/javascript' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'products.js';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+  function renderOrderList(orders) {
+    const wrap = document.getElementById('orderList');
+
+    if (!orders.length) {
+      wrap.innerHTML = '<p class="note">No orders yet.</p>';
+      return;
+    }
+
+    wrap.innerHTML = '';
+    orders.forEach((order) => {
+      const items = (order.items || []).map(item => `${item.name} (${item.color}, ${item.size}) x${item.qty}`).join('<br>');
+      const contactLink = normalizePhoneForWa(order.contact);
+      const dateStr = order.createdAt && order.createdAt.toDate ? order.createdAt.toDate().toLocaleString() : '';
+      const status = order.status || 'new';
+      const card = document.createElement('div');
+      card.className = 'order-card';
+      card.innerHTML = `
+        <div class="order-head">
+          <strong>${order.name}</strong>
+          <span class="status-pill status-${status === 'fulfilled' ? 'fulfilled' : 'new'}">${status}</span>
+        </div>
+        <p class="note" style="margin:0 0 8px;">${dateStr}</p>
+        <p style="margin:0 0 8px;">
+          <strong>Contact:</strong> ${order.contact}<br>
+          <strong>Location:</strong> ${order.location}<br>
+          <strong>Payment:</strong> ${order.paymentOption}<br>
+          <strong>Total:</strong> GHS ${order.total}
+        </p>
+        <p class="note">${items}</p>
+        <div class="order-actions">
+          <button class="btn-ghost" onclick="copyAdminThankYou('${escapeAttr(order.name)}')">Copy Thank You</button>
+          <a class="btn-ghost" style="text-decoration:none;display:inline-block;" target="_blank" href="https://wa.me/${contactLink}?text=${encodeURIComponent(buildThankYouMessage(order.name))}">Open Customer WhatsApp</a>
+          ${status !== 'fulfilled' ? `<button class="btn-solid" onclick="markFulfilled('${order.id}')">Mark Fulfilled</button>` : ''}
+          <button class="btn-danger" onclick="deleteOrder('${order.id}')">Delete</button>
+        </div>
+      `;
+      wrap.appendChild(card);
+    });
   }
+
+  async function copyAdminThankYou(name) {
+    const copied = await safeCopyText(buildThankYouMessage(name));
+    alert(copied ? 'Thank-you message copied.' : 'Clipboard access was blocked. The message was shown for manual copy.');
+  }
+  window.copyAdminThankYou = copyAdminThankYou;
+
+  async function markFulfilled(id) {
+    try {
+      await updateDoc(doc(db, 'orders', id), { status: 'fulfilled' });
+    } catch (e) {
+      alert('Could not update order: ' + e.message);
+    }
+  }
+  window.markFulfilled = markFulfilled;
+
+  async function deleteOrder(id) {
+    if (!confirm('Delete this order record? This cannot be undone.')) return;
+    try {
+      await deleteDoc(doc(db, 'orders', id));
+    } catch (e) {
+      alert('Could not delete order: ' + e.message);
+    }
+  }
+  window.deleteOrder = deleteOrder;
 </script>
 </body>
 </html>

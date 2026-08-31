@@ -10,17 +10,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #17140F;
-    --ink-2: #221E17;
-    --paper: #F3EEE1;
-    --paper-dim: #C9C2AF;
-    --flame: #E2521C;
-    --flame-dim: #B8431A;
-    --moss: #9AA05B;
+    --ink: #0E1710;
+    --ink-2: #17241A;
+    --paper: #F4EFDD;
+    --paper-dim: #C7C2AC;
+    --gold: #D8AE43;
+    --gold-dim: #B48F31;
+    --leaf: #5A9E3D;
     --rust: #C1583F;
-    --stone: #8A8377;
-    --rule: rgba(243,238,225,.16);
+    --stone: #8C9384;
+    --rule: rgba(244,239,221,.14);
     --radius: 2px;
+    /* legacy aliases kept so nothing in the markup below has to change */
+    --flame: var(--gold);
+    --flame-dim: var(--gold-dim);
+    --moss: var(--leaf);
   }
 
   * { box-sizing: border-box; }
@@ -144,27 +148,38 @@
     flex-wrap: wrap;
   }
 
-  .stamp {
-    width: 190px;
-    height: 190px;
+  .hero-art {
+    position: relative;
     justify-self: center;
-    transform: rotate(-8deg);
-    flex-shrink: 0;
   }
-
-  .stamp text {
+  .hero-art img {
+    width: 100%;
+    max-width: 340px;
+    display: block;
+    border: 2px solid var(--gold);
+    border-radius: var(--radius);
+    box-shadow: 8px 8px 0 var(--gold-dim);
+  }
+  .hero-art .badge {
+    position: absolute;
+    top: -16px;
+    left: -16px;
+    width: 88px;
+    height: 88px;
+    transform: rotate(-10deg);
+  }
+  .hero-art .badge text {
     font-family: 'Anton', sans-serif;
-    font-size: 12.6px;
-    letter-spacing: .12em;
+    font-size: 6.6px;
+    letter-spacing: .1em;
     fill: var(--ink);
   }
-
-  .stamp circle.ring { fill: var(--flame); }
-  .stamp circle.core { fill: var(--ink); stroke: var(--flame); stroke-width: 3; }
-  .stamp .core-text {
+  .hero-art .badge circle.ring { fill: var(--gold); }
+  .hero-art .badge circle.core { fill: var(--ink); stroke: var(--gold); stroke-width: 2; }
+  .hero-art .badge .core-text {
     font-family: 'Anton', sans-serif;
     fill: var(--paper);
-    font-size: 20px;
+    font-size: 9px;
   }
 
   /* ---------- Ticker ---------- */
@@ -265,7 +280,7 @@
     height: 340px;
     object-fit: cover;
     display: block;
-    background: #2a251d;
+    background: #1b2a1e;
     border-bottom: 2px solid var(--paper);
   }
 
@@ -485,27 +500,30 @@
 <section class="hero">
   <div>
     <h1>Wear the<br>story.</h1>
-    <p>Screen-printed THRIVE tees in Black or White. Bold front chest branding, a full back graphic, and a fit that holds up. Order here, pay by Mobile Money, and we'll confirm delivery over WhatsApp.</p>
+    <p>Screen-printed THRIVE tees and polos in Black or White. A gold chest logo up front, a full sprout-and-earth graphic on the back, and a fit that holds up. Order here, pay by Mobile Money, and we'll confirm delivery over WhatsApp.</p>
     <div class="hero-cta">
       <button class="btn btn-solid" onclick="scrollToStore()">Shop the drop</button>
-      <span class="muted">GHS 80 · Sizes S–2XL</span>
+      <span class="muted">From GHS 80 · Sizes S–2XL</span>
     </div>
   </div>
-  <svg class="stamp" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">
-    <circle class="ring" cx="100" cy="100" r="98" />
-    <circle class="core" cx="100" cy="100" r="66" />
-    <path id="stampArcTop" d="M 20,100 A 80,80 0 0 1 180,100" fill="none" />
-    <path id="stampArcBottom" d="M 180,100 A 80,80 0 0 1 20,100" fill="none" />
-    <text><textPath href="#stampArcTop" xlink:href="#stampArcTop" startOffset="50%" text-anchor="middle">THRIVE HUB · EST. DROP 01</textPath></text>
-    <text><textPath href="#stampArcBottom" xlink:href="#stampArcBottom" startOffset="50%" text-anchor="middle">GHANA · SCREEN PRINT</textPath></text>
-    <text x="100" y="106" text-anchor="middle" class="core-text">100%<tspan x="100" dy="20">COTTON</tspan></text>
-  </svg>
+  <div class="hero-art">
+    <img src="tee-black-back.jpg" alt="THRIVE tee back print — a sprout breaking through cracked earth" />
+    <svg class="badge" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">
+      <circle class="ring" cx="100" cy="100" r="98" />
+      <circle class="core" cx="100" cy="100" r="66" />
+      <path id="stampArcTop" d="M 20,100 A 80,80 0 0 1 180,100" fill="none" />
+      <path id="stampArcBottom" d="M 180,100 A 80,80 0 0 1 20,100" fill="none" />
+      <text><textPath href="#stampArcTop" xlink:href="#stampArcTop" startOffset="50%" text-anchor="middle">THRIVE HUB · GROWN</textPath></text>
+      <text><textPath href="#stampArcBottom" xlink:href="#stampArcBottom" startOffset="50%" text-anchor="middle">NOT MANUFACTURED</textPath></text>
+      <text x="100" y="106" text-anchor="middle" class="core-text">DROP<tspan x="100" dy="20">01</tspan></text>
+    </svg>
+  </div>
 </section>
 
 <div class="ticker-wrap">
   <div class="ticker">
-    <span>BLACK TEE</span><span>WHITE TEE</span><span>GHS 80</span><span>LIMITED STOCK</span><span>PAY BY MOMO</span>
-    <span>BLACK TEE</span><span>WHITE TEE</span><span>GHS 80</span><span>LIMITED STOCK</span><span>PAY BY MOMO</span>
+    <span>TEES</span><span>POLOS</span><span>BLACK</span><span>WHITE</span><span>LIMITED STOCK</span><span>PAY BY MOMO</span>
+    <span>TEES</span><span>POLOS</span><span>BLACK</span><span>WHITE</span><span>LIMITED STOCK</span><span>PAY BY MOMO</span>
   </div>
 </div>
 
@@ -519,7 +537,7 @@
 <div class="container" id="storeSection">
   <div class="section-title">
     <h2>Store Home</h2>
-    <span>Black Tee · White Tee · GHS 80 each</span>
+    <span>Tees · Polos · Black &amp; White</span>
   </div>
   <div class="products" id="products"></div>
   <div class="footer-note">Powered by THRIVE HUB</div>
@@ -621,24 +639,48 @@
   </div>
 </div>
 
-<script src="products.js"></script>
-<script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, collection, doc, addDoc, onSnapshot, query, orderBy,
+    runTransaction, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD4Akp8zS9pQEzlRx_Mco9LryOpGfZrIU4",
+    authDomain: "thrivehub-e7160.firebaseapp.com",
+    projectId: "thrivehub-e7160",
+    storageBucket: "thrivehub-e7160.firebasestorage.app",
+    messagingSenderId: "9574010552",
+    appId: "1:9574010552:web:5853d7cbb7420ec7d02e4d",
+    measurementId: "G-F65VXHKX7P"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
   const OWNER_WHATSAPP = '233205213018';
 
-  // products.js defines window.THRIVE_PRODUCTS. Fall back to a small
-  // default set if that file is ever missing, so the page never breaks.
-  let products = (window.THRIVE_PRODUCTS && window.THRIVE_PRODUCTS.length)
-    ? window.THRIVE_PRODUCTS
-    : [
-        { id: 'black-tee', name: 'THRIVE Black Tee', color: 'Black', price: 80, img: 'thrive-black.jpg', stock: 10, sizes: ['Small','Medium','Large','XL','2XL'] },
-        { id: 'white-tee', name: 'THRIVE White Tee', color: 'White', price: 80, img: 'thrive-white.jpg', stock: 10, sizes: ['Small','Medium','Large','XL','2XL'] }
-      ];
-
+  let products = [];
   let cart = [];
+
+  // --- Live product feed from Firestore ---
+  // Every visitor's page updates automatically when the catalog changes —
+  // no rebuild or redeploy needed.
+  const productsQuery = query(collection(db, 'products'), orderBy('name'));
+  onSnapshot(productsQuery, (snapshot) => {
+    products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderProducts();
+  }, (error) => {
+    console.warn('Could not load products from Firebase.', error);
+    document.getElementById('products').innerHTML =
+      '<p class="muted">Could not load the store right now. Please refresh, or check back shortly.</p>';
+  });
 
   function scrollToStore() {
     document.getElementById('storeSection').scrollIntoView({ behavior: 'smooth' });
   }
+  window.scrollToStore = scrollToStore;
 
   function stockTag(stock) {
     if (stock <= 0) return '<span class="tag red">Out of stock</span>';
@@ -650,11 +692,17 @@
 
   function renderProducts() {
     const wrap = document.getElementById('products');
-    wrap.innerHTML = '';
 
+    if (!products.length) {
+      wrap.innerHTML = '<p class="muted">No products yet — check back soon.</p>';
+      return;
+    }
+
+    wrap.innerHTML = '';
     products.forEach((product) => {
-      const sizeOptions = product.sizes.map(size => `<option value="${size}">${size}</option>`).join('');
-      const soldOut = product.stock <= 0;
+      const sizes = product.sizes || [];
+      const sizeOptions = sizes.map(size => `<option value="${size}">${size}</option>`).join('');
+      const soldOut = (product.stock || 0) <= 0;
       wrap.innerHTML += `
         <div class="card">
           <div class="reg-mark" style="color:var(--paper);">${regMarkSVG}</div>
@@ -662,7 +710,7 @@
           <div class="card-body">
             <div class="tag-row">
               <span class="tag gold">${product.color}</span>
-              ${stockTag(product.stock)}
+              ${stockTag(product.stock || 0)}
             </div>
             <h3>${product.name}</h3>
             <div class="muted">Front chest logo + back graphic</div>
@@ -712,6 +760,7 @@
     updateCartCount();
     openCart();
   }
+  window.addToCart = addToCart;
 
   function updateCartCount() {
     const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -722,16 +771,19 @@
     document.getElementById('cartModal').classList.add('open');
     renderCart();
   }
+  window.openCart = openCart;
 
   function closeCart() {
     document.getElementById('cartModal').classList.remove('open');
   }
+  window.closeCart = closeCart;
 
   function clearCart() {
     cart = [];
     updateCartCount();
     renderCart();
   }
+  window.clearCart = clearCart;
 
   function renderCart() {
     const box = document.getElementById('cartItems');
@@ -768,14 +820,17 @@
     updateCartCount();
     renderCart();
   }
+  window.removeCartItem = removeCartItem;
 
   function openInfoPanel() {
     document.getElementById('infoPanel').classList.add('open');
   }
+  window.openInfoPanel = openInfoPanel;
 
   function closeInfoPanel() {
     document.getElementById('infoPanel').classList.remove('open');
   }
+  window.closeInfoPanel = closeInfoPanel;
 
   function buildThankYouMessage(name) {
     return `Thank you for shopping with THRIVE HUB, ${name}. Your order has been received. We will contact you shortly to confirm delivery details.`;
@@ -815,12 +870,19 @@
     const copied = await safeCopyText(text);
     alert(copied ? 'Thank-you message copied.' : 'Clipboard access was blocked. The message was shown for manual copy.');
   }
+  window.copyThankYouMessage = copyThankYouMessage;
 
   function closeThanks() {
     document.getElementById('thanksModal').classList.remove('open');
   }
+  window.closeThanks = closeThanks;
 
-  function submitOrder() {
+  // --- Order submission ---
+  // Writes the order + decrements stock in Firestore (so every visitor's
+  // stock counts stay in sync), then always sends the WhatsApp message
+  // regardless of whether the Firestore write succeeded — the WhatsApp
+  // message reaching you is the part that must never fail silently.
+  async function submitOrder() {
     if (!cart.length) {
       alert('Your cart is empty.');
       return;
@@ -838,8 +900,37 @@
     }
 
     const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-    const itemLines = cart.map(item => `${item.name} - ${item.color} - ${item.size} - Qty ${item.qty}`).join('%0A');
+    const orderItems = cart.map(item => ({
+      productId: item.productId, name: item.name, color: item.color,
+      size: item.size, price: item.price, qty: item.qty
+    }));
 
+    try {
+      const orderRef = doc(collection(db, 'orders'));
+      await runTransaction(db, async (transaction) => {
+        const productRefs = cart.map(item => doc(db, 'products', item.productId));
+        const snaps = [];
+        for (const ref of productRefs) {
+          snaps.push(await transaction.get(ref));
+        }
+        snaps.forEach((snap, i) => {
+          if (!snap.exists()) return;
+          const currentStock = snap.data().stock || 0;
+          const newStock = Math.max(0, currentStock - cart[i].qty);
+          transaction.update(productRefs[i], { stock: newStock });
+        });
+        transaction.set(orderRef, {
+          name, contact, location, paymentOption, contactTime,
+          items: orderItems, total,
+          status: 'new',
+          createdAt: serverTimestamp()
+        });
+      });
+    } catch (e) {
+      console.warn('Could not save order to Firebase — continuing with WhatsApp only.', e);
+    }
+
+    const itemLines = cart.map(item => `${item.name} - ${item.color} - ${item.size} - Qty ${item.qty}`).join('%0A');
     const message = `New THRIVE HUB order:%0AName: ${encodeURIComponent(name)}%0AContact: ${encodeURIComponent(contact)}%0ALocation: ${encodeURIComponent(location)}%0APayment Option: ${encodeURIComponent(paymentOption)}%0APreferred Contact Time: ${encodeURIComponent(contactTime)}%0AItems:%0A${itemLines}%0ATotal: GHS ${total}`;
 
     document.getElementById('thankYouText').innerText = buildThankYouMessage(name);
@@ -852,9 +943,9 @@
     renderCart();
     closeCart();
   }
+  window.submitOrder = submitOrder;
 
   // --- Init ---
-  renderProducts();
   updateCartCount();
 </script>
 </body>
